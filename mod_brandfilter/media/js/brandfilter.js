@@ -223,6 +223,134 @@
         return best;
     }
 
+    /*
+     * Load more: the grid shows a few rows, and a button below it shows more. With
+     * auto on, the next rows also come once the button is in view. Every product is
+     * already on the page; the others are only hidden, so their lazy images wait.
+     * Each new filter starts again from the first rows, counted among its products.
+     */
+    function loadMore(root, filterRoot, list) {
+        if (!list || filterRoot.bfLoadMore) {
+            return;
+        }
+
+        var rows = parseInt(root.getAttribute('data-bf-more'), 10) || 3;
+        var auto = root.getAttribute('data-bf-more-auto') === '1';
+        var limit = 0;
+        var selectors = null;
+
+        var box = document.createElement('div');
+        var button = document.createElement('button');
+
+        box.className = 'bf-more uk-margin-medium-top uk-text-center';
+        button.type = 'button';
+        button.className = 'uk-button uk-button-' + (root.getAttribute('data-bf-more-button') || 'default');
+        button.textContent = root.getAttribute('data-bf-more-label') || 'Περισσότερα προϊόντα';
+        box.appendChild(button);
+        list.parentNode.insertBefore(box, list.nextSibling);
+
+        // Items of the current filter: from the state UIkit is about to apply, or from what it shows.
+        function matching() {
+            return Array.prototype.filter.call(list.children, function (item) {
+                return selectors
+                    ? selectors.every(function (selector) {
+                        return !selector || item.matches(selector);
+                    })
+                    : item.style.display !== 'none';
+            });
+        }
+
+        // Columns of the grid, from the width of an item next to the grid's.
+        function columns() {
+            var item = Array.prototype.filter.call(list.children, function (el) {
+                return el.offsetWidth > 0;
+            })[0];
+
+            return item ? Math.max(1, Math.round(list.offsetWidth / item.offsetWidth)) : 1;
+        }
+
+        function apply(fresh) {
+            var items = matching();
+
+            forEach(list.children, function (item) {
+                var hide = items.indexOf(item) >= limit;
+
+                if (fresh && !hide && item.classList.contains('bf-lm-hidden')) {
+                    item.classList.remove('bf-lm-in');
+                    void item.offsetWidth;
+                    item.classList.add('bf-lm-in');
+                }
+
+                item.classList.toggle('bf-lm-hidden', hide);
+            });
+
+            box.hidden = limit >= items.length;
+
+            if (window.UIkit && UIkit.update) {
+                UIkit.update(list);
+            }
+        }
+
+        function reset() {
+            limit = rows * columns();
+            apply(false);
+        }
+
+        function more() {
+            limit += rows * columns();
+            apply(true);
+            // A tall screen may already show the button again.
+            requestAnimationFrame(autoLoad);
+        }
+
+        function autoLoad() {
+            if (!auto || box.hidden || !box.isConnected) {
+                return;
+            }
+
+            var rect = box.getBoundingClientRect();
+
+            if (rect.top < window.innerHeight + 200 && rect.bottom > 0) {
+                more();
+            }
+        }
+
+        button.addEventListener('click', more);
+
+        if (auto && 'IntersectionObserver' in window) {
+            new IntersectionObserver(function (entries) {
+                if (entries[0].isIntersecting) {
+                    autoLoad();
+                }
+            }, { rootMargin: '0px 0px 200px 0px' }).observe(box);
+        }
+
+        // UIkit's filter: start again before it shows the new items, so the hidden ones do not flash.
+        ['beforeFilter', 'beforefilter'].forEach(function (name) {
+            filterRoot.addEventListener(name, function (e) {
+                var state = e.detail && e.detail[1];
+
+                if (state && state.filter) {
+                    selectors = Object.keys(state.filter).map(function (key) {
+                        return state.filter[key];
+                    });
+                    reset();
+                }
+            });
+        });
+
+        ['afterFilter', 'afterfilter'].forEach(function (name) {
+            filterRoot.addEventListener(name, function () {
+                selectors = null;
+                apply(false);
+                requestAnimationFrame(autoLoad);
+            });
+        });
+
+        filterRoot.bfLoadMore = true;
+        reset();
+    }
+
     function setPressed(control, on) {
         control.classList.toggle('bf-current', on);
         (control.querySelector('a,button') || control).setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -515,6 +643,10 @@
             // Start from all products, leaving the URL alone: it may hold the choice to open.
             show('', '', true);
             root.classList.add('bf--ready');
+
+            if (root.hasAttribute('data-bf-more')) {
+                loadMore(root, filterRoot, filterRoot.querySelector(getTarget(filterRoot)));
+            }
 
             whenUIkitReady(filterRoot, function () {
                 if (brand) {

@@ -129,7 +129,8 @@ namespace {
 		'wrap'          => $argv[3] ?? 'scroll',
 		'hide_empty'    => 1,
 		'muted_logos'   => 1,
-	]);
+		// Load more: on, 3 rows, automatic; BF_PARAMS (JSON) changes any setting for a test.
+	] + (json_decode((string) getenv('BF_PARAMS'), true) ?: []));
 	$module = (object) ['id' => 101];
 
 	ob_start();
@@ -143,6 +144,12 @@ namespace {
 		[21, 'Powerchem Υγρό πιάτων 4L'], [22, 'Powerchem Σαπούνι χεριών 500ml'],
 		[30, 'Delta Cleaning Χλώριο 4L'], [30, 'Delta Cleaning Τζάμια 750ml'],
 	];
+
+	// BF_MANY=n adds n more products, to try the load more.
+	$cycle = [11, 12, 13, 21, 22, 30];
+	for ($i = 1; $i <= (int) getenv('BF_MANY'); $i++) {
+		$products[] = [$cycle[$i % count($cycle)], 'Προϊόν ' . $i];
+	}
 
 	$items = '';
 	foreach ($products as [$cat, $title]) {

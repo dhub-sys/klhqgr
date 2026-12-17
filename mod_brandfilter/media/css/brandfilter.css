@@ -238,6 +238,26 @@
     }
 }
 
+/* Load more: products not shown yet, and those that just came. */
+.bf-lm-hidden {
+    display: none !important;
+}
+
+.bf-lm-in {
+    animation: bf-lm-in 0.45s ease-out both;
+}
+
+@keyframes bf-lm-in {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+}
+
+.bf-more[hidden] {
+    display: none !important;
+}
+
 /* The Grid's menu, when it opens with a brand's subcategories. */
 .bf-subs--in {
     animation: bf-in 0.25s ease-out;
@@ -265,7 +285,8 @@
         transition: none;
     }
 
-    .bf-subs--in {
+    .bf-subs--in,
+    .bf-lm-in {
         animation: none;
     }
 }

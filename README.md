@@ -49,6 +49,15 @@ Module για το Joomla που βάζει πάνω από το Grid των π�
 
 Για αλλαγές στο στυλ, το CSS είναι στο `media/mod_brandfilter/css/brandfilter.css`. Μπορείτε επίσης να γράψετε δικούς σας κανόνες στο **YOOtheme → Settings → Custom Code → CSS** (π.χ. `.bf-brand { min-height: 120px; }`).
 
+## Σταδιακή εμφάνιση (load more)
+
+Το Grid δείχνει στην αρχή λίγες σειρές προϊόντων (προεπιλογή: 3) και από κάτω το κουμπί «Περισσότερα προϊόντα». Όταν το κουμπί φτάσει στην οθόνη, εμφανίζονται αυτόματα οι επόμενες 3 σειρές, μέχρι να τελειώσουν τα προϊόντα.
+
+- Οι στήλες μετριούνται από το grid: 3 σειρές είναι 9 προϊόντα σε υπολογιστή με 3 στήλες, και 3 σε κινητό με 1 στήλη.
+- Με κάθε επιλογή μάρκας ή υποκατηγορίας ξεκινά πάλι από τις πρώτες σειρές, μέσα στα προϊόντα του φίλτρου.
+- Όλα τα προϊόντα είναι ήδη στη σελίδα, απλώς κρυμμένα, οπότε το **Limit** του Grid πρέπει να τα χωράει όλα (π.χ. 400). Οι εικόνες των κρυμμένων προϊόντων δεν κατεβαίνουν μέχρι να εμφανιστούν.
+- Ρυθμίσεις στο module, καρτέλα **Σταδιακή εμφάνιση**: ενεργοποίηση, σειρές κάθε φορά, αυτόματη φόρτωση στο scroll (αλλιώς μόνο με κλικ), κείμενο και στυλ κουμπιού.
+
 ## Αν κάτι δεν δουλεύει
 
 - **Το φίλτρο δεν εμφανίζεται** και η κονσόλα του browser γράφει `[Brand Filter] No YOOtheme Grid with Filter enabled`: το Filter του Grid δεν είναι ενεργό, ή το class του Grid δεν ταιριάζει με τη ρύθμιση του module.
@@ -62,7 +71,7 @@ Module για το Joomla που βάζει πάνω από το Grid των π�
 - `mod_brandfilter/`: το module: `mod_brandfilter.php` (διαβάζει τις κατηγορίες), `tmpl/default.php` (HTML), `media/js/brandfilter.js` και `media/css/brandfilter.css`.
 - `build.sh`: φτιάχνει το `dist/mod_brandfilter.zip`.
 - `demo/index.html`: σελίδα επίδειξης με ψεύτικα προϊόντα και τη δομή HTML του YOOtheme Grid. Ανοίγει απευθείας στον browser.
-- `tests/`: `render.php` τρέχει το module έξω από το Joomla και φτιάχνει τη σελίδα επίδειξης· `filter.test.js` και `variants.test.js` τη δοκιμάζουν στον Chromium με Playwright.
+- `tests/`: `render.php` τρέχει το module έξω από το Joomla και φτιάχνει τη σελίδα επίδειξης· `filter.test.js`, `variants.test.js` και `loadmore.test.js` τη δοκιμάζουν στον Chromium με Playwright.
 
 ```bash
 php tests/render.php > demo/index.html

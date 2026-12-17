@@ -30,6 +30,12 @@ if ($suffix = trim((string) $params->get('moduleclass_sfx', ''))) {
 	data-bf
 	data-bf-target="<?= $e($params->get('target', '.js-brand-grid')) ?>"
 	data-bf-mode="<?= $e($params->get('tag_value', 'auto')) ?>"
+	<?php if ($params->get('load_more', 1)) : ?>
+	data-bf-more="<?= max(1, (int) $params->get('more_rows', 3)) ?>"
+	data-bf-more-auto="<?= $params->get('more_auto', 1) ? '1' : '0' ?>"
+	data-bf-more-label="<?= $e($params->get('more_label', 'Περισσότερα προϊόντα')) ?>"
+	data-bf-more-button="<?= $e($params->get('more_button', 'default')) ?>"
+	<?php endif; ?>
 	data-bf-wrap="<?= $e($params->get('wrap', 'scroll')) ?>"
 	data-bf-hash="<?= $params->get('use_hash', 1) ? '1' : '0' ?>"
 	data-bf-hide-empty="<?= $params->get('hide_empty', 1) ? '1' : '0' ?>"

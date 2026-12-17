@@ -3,7 +3,7 @@
 	<name>Brand Filter (YOOtheme Grid)</name>
 	<author>dhub-sys</author>
 	<creationDate>2026-12</creationDate>
-	<version>1.5.0</version>
+	<version>1.6.0</version>
 	<description>Φίλτρο δύο επιπέδων (μάρκα → υποκατηγορία) με logo, για Grid element του YOOtheme Pro με άρθρα Joomla.</description>
 
 	<files>
@@ -133,6 +133,61 @@
 					label="Χρώμα υπογράμμισης μάρκας"
 					description="Η γραμμή κάτω από την επιλεγμένη μάρκα. Αν μείνει κενό, παίρνει το χρώμα του κειμένου. Οι υποκατηγορίες ακολουθούν το στυλ του φίλτρου του Grid (Style, Alignment, Wrap)."
 				/>
+			</fieldset>
+
+			<fieldset name="loadmore" label="Σταδιακή εμφάνιση">
+				<field
+					name="load_more"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					default="1"
+					label="Σταδιακή εμφάνιση προϊόντων"
+					description="Δείχνει λίγες σειρές προϊόντων και από κάτω το κουμπί «Περισσότερα προϊόντα». Τα προϊόντα είναι ήδη στη σελίδα (βάλτε στο Grid Limit που τα χωράει όλα): απλώς εμφανίζονται σταδιακά, και οι εικόνες τους κατεβαίνουν μόνο όταν εμφανιστούν. Με κάθε αλλαγή φίλτρου ξεκινά πάλι από την αρχή."
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field
+					name="more_rows"
+					type="number"
+					default="3"
+					min="1"
+					max="20"
+					label="Σειρές κάθε φορά"
+					description="Πόσες σειρές του grid εμφανίζονται στην αρχή και με κάθε φόρτωση. Οι στήλες μετριούνται από το grid, άρα σε υπολογιστή με 3 στήλες είναι 9 προϊόντα και σε κινητό με 1 στήλη 3."
+					showon="load_more:1"
+				/>
+				<field
+					name="more_auto"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					default="1"
+					label="Αυτόματη φόρτωση στο scroll"
+					description="Όταν το κουμπί «Περισσότερα προϊόντα» φτάνει στην οθόνη, φορτώνουν μόνα τους τα επόμενα. Αλλιώς φορτώνουν μόνο με κλικ στο κουμπί."
+					showon="load_more:1"
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field
+					name="more_label"
+					type="text"
+					default="Περισσότερα προϊόντα"
+					label="Κείμενο κουμπιού"
+					showon="load_more:1"
+				/>
+				<field
+					name="more_button"
+					type="list"
+					default="default"
+					label="Στυλ κουμπιού"
+					showon="load_more:1"
+				>
+					<option value="default">Default</option>
+					<option value="primary">Primary</option>
+					<option value="secondary">Secondary</option>
+					<option value="text">Text</option>
+				</field>
 			</fieldset>
 
 			<fieldset name="advanced">
