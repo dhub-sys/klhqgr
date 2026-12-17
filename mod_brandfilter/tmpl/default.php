@@ -10,7 +10,8 @@
 
 defined('_JEXEC') or die;
 
-$e = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+$e    = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+$keys = static fn ($item) => htmlspecialchars(json_encode($item->keys, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8');
 
 $showAll    = (bool) $params->get('show_all', 1);
 $showTitles = $params->get('show_titles', 'nologo');
@@ -28,6 +29,7 @@ if ($suffix = trim((string) $params->get('moduleclass_sfx', ''))) {
 	class="<?= $e(implode(' ', $classes)) ?>"
 	data-bf
 	data-bf-target="<?= $e($params->get('target', '.js-brand-grid')) ?>"
+	data-bf-mode="<?= $e($params->get('tag_value', 'auto')) ?>"
 	data-bf-hash="<?= $params->get('use_hash', 1) ? '1' : '0' ?>"
 	data-bf-hide-empty="<?= $params->get('hide_empty', 1) ? '1' : '0' ?>"
 	<?php if ($accent !== '') : ?>style="--bf-accent: <?= $e($accent) ?>"<?php endif; ?>>
@@ -40,7 +42,7 @@ if ($suffix = trim((string) $params->get('moduleclass_sfx', ''))) {
 		<?php endif; ?>
 
 		<?php foreach ($brands as $brand) : ?>
-			<button type="button" class="bf-brand" data-bf-brand="<?= $e($brand->alias) ?>" data-bf-filter="<?= $e($brand->filter) ?>" uk-filter-control="filter: <?= $e($brand->filter) ?>" aria-pressed="false">
+			<button type="button" class="bf-brand" data-bf-brand="<?= $e($brand->alias) ?>" data-bf-keys="<?= $keys($brand) ?>" data-bf-filter="<?= $e($brand->filter) ?>" uk-filter-control="filter: <?= $e($brand->filter) ?>" aria-pressed="false">
 				<?php if ($brand->image) : ?>
 					<img class="bf-brand-logo" src="<?= $e($brand->image) ?>" alt="<?= $e($brand->alt) ?>" loading="lazy">
 				<?php endif; ?>
@@ -54,11 +56,11 @@ if ($suffix = trim((string) $params->get('moduleclass_sfx', ''))) {
 	<?php foreach ($brands as $brand) : ?>
 		<?php if ($brand->subs) : ?>
 			<div class="bf-subs" data-bf-subs="<?= $e($brand->alias) ?>" role="group" aria-label="<?= $e($brand->title) ?>" hidden>
-				<button type="button" class="bf-sub bf-current" data-bf-sub="" data-bf-filter="<?= $e($brand->filter) ?>" uk-filter-control="filter: <?= $e($brand->filter) ?>" aria-pressed="true">
+				<button type="button" class="bf-sub bf-current" data-bf-sub="" data-bf-keys="<?= $keys($brand) ?>" data-bf-filter="<?= $e($brand->filter) ?>" uk-filter-control="filter: <?= $e($brand->filter) ?>" aria-pressed="true">
 					<?= $e($params->get('sub_all_label', 'Όλα')) ?>
 				</button>
 				<?php foreach ($brand->subs as $sub) : ?>
-					<button type="button" class="bf-sub" data-bf-sub="<?= $e($sub->alias) ?>" data-bf-filter="<?= $e($sub->filter) ?>" uk-filter-control="filter: <?= $e($sub->filter) ?>" aria-pressed="false">
+					<button type="button" class="bf-sub" data-bf-sub="<?= $e($sub->alias) ?>" data-bf-keys="<?= $keys($sub) ?>" data-bf-filter="<?= $e($sub->filter) ?>" uk-filter-control="filter: <?= $e($sub->filter) ?>" aria-pressed="false">
 						<?= $e($sub->title) ?>
 					</button>
 				<?php endforeach; ?>

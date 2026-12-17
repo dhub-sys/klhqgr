@@ -104,16 +104,26 @@ namespace {
 		),
 		new Node(30, 'Delta Cleaning', 'delta-cleaning'),
 	];
+	// Every category by ID, to write the items' tags.
+	$all = [];
+	$walk = function ($node) use (&$walk, &$all) {
+		$all[$node->id] = $node;
+		array_map($walk, $node->children);
+	};
 	foreach ($brands as $brand) {
 		Categories::$tree[$brand->id] = $brand;
+		$walk($brand);
 	}
 	unset($brands);
+
+	// What the Grid's Tags field is mapped to: id (default), title, alias or none.
+	$itemTags = $argv[1] ?? 'id';
 
 	$params = new Registry([
 		// Chosen out of order: the filter follows the Category Manager.
 		'brand_categories' => ['30', '10', '20'],
 		'target'        => '.js-brand-grid',
-		'tag_value'     => 'id',
+		'tag_value'     => 'auto',
 		'show_all'      => 1,
 		'use_hash'      => 1,
 		'hide_empty'    => 1,
@@ -135,12 +145,22 @@ namespace {
 
 	$items = '';
 	foreach ($products as [$cat, $title]) {
-		$items .= "\n\t\t\t<div data-tag=\"$cat\"><div class=\"el-item uk-card uk-card-default uk-card-body\"><h3 class=\"el-title uk-card-title\">"
+		$tag = match ($itemTags) {
+			'title' => str_replace(' ', '-', $all[$cat]->title),
+			'alias' => $all[$cat]->alias,
+			'none'  => '',
+			default => (string) $cat,
+		};
+		$items .= "\n\t\t\t<div data-tag=\"" . htmlspecialchars($tag) . "\"><div class=\"el-item uk-card uk-card-default uk-card-body\"><h3 class=\"el-title uk-card-title\">"
 			. htmlspecialchars($title) . "</h3></div></div>";
 	}
 
 	// YOOtheme's own tag menu, which the module replaces.
-	$tags = array_unique(array_column($products, 0));
+	$tags = $itemTags === 'none' ? [] : array_unique(array_map(fn ($p) => match ($itemTags) {
+		'title' => str_replace(' ', '-', $all[$p[0]]->title),
+		'alias' => $all[$p[0]]->alias,
+		default => (string) $p[0],
+	}, $products));
 	$nav = "<li class=\"uk-active\" uk-filter-control><a href>All</a></li>";
 	foreach ($tags as $tag) {
 		$nav .= "<li uk-filter-control=\"[data-tag~='$tag']\"><a href>$tag</a></li>";

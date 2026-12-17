@@ -3,7 +3,7 @@
 	<name>Brand Filter (YOOtheme Grid)</name>
 	<author>dhub-sys</author>
 	<creationDate>2026-12</creationDate>
-	<version>1.1.0</version>
+	<version>1.2.0</version>
 	<description>Φίλτρο δύο επιπέδων (μάρκα → υποκατηγορία) με logo, για Grid element του YOOtheme Pro με άρθρα Joomla.</description>
 
 	<files>
@@ -39,10 +39,11 @@
 				<field
 					name="tag_value"
 					type="list"
-					default="id"
+					default="auto"
 					label="Τι έχει αντιστοιχιστεί στα Tags του Grid"
-					description="Το πεδίο της κατηγορίας του άρθρου που έχει αντιστοιχιστεί στο πεδίο Tags των items του Grid. Το ID είναι το ασφαλέστερο, γιατί είναι μοναδικό ακόμη κι αν δύο μάρκες έχουν υποκατηγορία με το ίδιο όνομα."
+					description="Το πεδίο της κατηγορίας του άρθρου που έχει αντιστοιχιστεί στο πεδίο Tags των items του Grid. Με «Αυτόματα» το module το βρίσκει μόνο του. Το ID είναι το ασφαλέστερο, γιατί είναι μοναδικό ακόμη κι αν δύο μάρκες έχουν υποκατηγορία με το ίδιο όνομα."
 				>
+					<option value="auto">Αυτόματα</option>
 					<option value="id">Category › ID (προτείνεται)</option>
 					<option value="alias">Category › Alias</option>
 					<option value="title">Category › Title</option>

@@ -19,7 +19,7 @@ use Joomla\CMS\Uri\Uri;
 /** @var \stdClass $module */
 
 $brandIds = array_filter(array_map('intval', (array) $params->get('brand_categories', [])));
-$tagMode  = (string) $params->get('tag_value', 'id');
+$tagMode  = (string) $params->get('tag_value', 'auto');
 
 if (!$brandIds) {
 	return;
@@ -38,10 +38,13 @@ foreach ($brandIds as $brandId) {
 // Same order as the Category Manager.
 usort($brandNodes, static fn ($a, $b) => (int) $a->lft <=> (int) $b->lft);
 
-// The key YOOtheme writes into each item's data-tag for this category.
-// YOOtheme trims a tag and turns its spaces into dashes.
-$tagKey = static function ($node) use ($tagMode): string {
-	switch ($tagMode) {
+// The keys YOOtheme may write into an item's data-tag for this category,
+// depending on what the Grid's Tags field is mapped to. YOOtheme trims a tag
+// and turns its spaces into dashes.
+$modes = ['id', 'alias', 'title'];
+
+$tagKey = static function ($node, string $mode): string {
+	switch ($mode) {
 		case 'alias':
 			$value = $node->alias;
 			break;
@@ -55,25 +58,30 @@ $tagKey = static function ($node) use ($tagMode): string {
 	return str_replace(' ', '-', trim($value));
 };
 
-// A category and every category below it.
-$collect = static function ($node) use (&$collect, $tagKey): array {
-	$keys = [$tagKey($node)];
+// A category and every category below it, as keys for each mode.
+$collect = static function ($node) use (&$collect, $tagKey, $modes): array {
+	$keys = [];
 
-	foreach ($node->getChildren() as $child) {
-		$keys = array_merge($keys, $collect($child));
+	foreach ($modes as $mode) {
+		$keys[$mode] = [$tagKey($node, $mode)];
 	}
 
-	return $keys;
+	foreach ($node->getChildren() as $child) {
+		foreach ($collect($child) as $mode => $childKeys) {
+			$keys[$mode] = array_merge($keys[$mode], $childKeys);
+		}
+	}
+
+	return array_map(static fn ($list) => array_values(array_unique(array_filter($list, 'strlen'))), $keys);
 };
 
 // The uk-filter-control selector that matches any of the given keys.
-$selector = static function (array $keys): string {
+// The script picks the mode that matches the grid and rewrites it if needed.
+$selector = static function (array $keys) use ($tagMode): string {
 	$parts = [];
 
-	foreach (array_unique($keys) as $key) {
-		if ($key !== '') {
-			$parts[] = "[data-tag~='" . addcslashes($key, "'\\") . "']";
-		}
+	foreach ($keys[$tagMode === 'auto' ? 'id' : $tagMode] ?? $keys['id'] as $key) {
+		$parts[] = "[data-tag~='" . addcslashes($key, "'\\") . "']";
 	}
 
 	return implode(', ', $parts);
@@ -98,7 +106,7 @@ foreach ($brandNodes as $brandNode) {
 		'title'  => $brandNode->title,
 		'image'  => $imageUrl((string) $brandParams->get('image', '')),
 		'alt'    => (string) $brandParams->get('image_alt', '') ?: $brandNode->title,
-		'filter' => $selector($collect($brandNode)),
+		'keys'   => $collect($brandNode),
 		'subs'   => [],
 	];
 
@@ -106,8 +114,14 @@ foreach ($brandNodes as $brandNode) {
 		$brand->subs[] = (object) [
 			'alias'  => $subNode->alias,
 			'title'  => $subNode->title,
-			'filter' => $selector($collect($subNode)),
+			'keys'   => $collect($subNode),
 		];
+	}
+
+	$brand->filter = $selector($brand->keys);
+
+	foreach ($brand->subs as $sub) {
+		$sub->filter = $selector($sub->keys);
 	}
 
 	$brands[] = $brand;

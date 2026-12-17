@@ -86,6 +86,91 @@
         }
     }
 
+    function forEach(list, fn) {
+        Array.prototype.forEach.call(list, fn);
+    }
+
+    function escapeValue(value) {
+        return String(value).replace(/['\\]/g, '\\$&');
+    }
+
+    // What YOOtheme's own menu filters on: the attribute name and the tag values.
+    function readYooMenu(root, filterRoot) {
+        var found = { attr: null, tags: [] };
+
+        forEach(filterRoot.querySelectorAll('[uk-filter-control],[data-uk-filter-control]'), function (control) {
+            if (root.contains(control)) {
+                return;
+            }
+
+            var value = control.getAttribute('uk-filter-control') || control.getAttribute('data-uk-filter-control') || '';
+            var re = /\[([\w-]+)\s*[~|^$*]?=\s*(['"]?)(.*?)\2\s*\]/g;
+            var m;
+
+            while ((m = re.exec(value))) {
+                found.attr = found.attr || m[1];
+                found.tags.push(m[3]);
+            }
+        });
+
+        return found;
+    }
+
+    // All tag values on the grid items.
+    function readItemTags(items, attr) {
+        var tags = {};
+
+        items.forEach(function (item) {
+            (item.getAttribute(attr) || '').split(/\s+/).forEach(function (tag) {
+                if (tag) {
+                    tags[tag] = true;
+                }
+            });
+        });
+
+        return tags;
+    }
+
+    // Point each button at the keys of the chosen mode (id, alias or title).
+    function useMode(root, attr, mode) {
+        forEach(root.querySelectorAll('[data-bf-keys]'), function (control) {
+            var keys = JSON.parse(control.getAttribute('data-bf-keys'))[mode] || [];
+            var selector = keys.map(function (key) {
+                return '[' + attr + "~='" + escapeValue(key) + "']";
+            }).join(', ');
+
+            control.setAttribute('data-bf-filter', selector);
+            control.setAttribute('uk-filter-control', 'filter: ' + selector);
+        });
+    }
+
+    // The mode whose keys match the most tags on the grid; null if none matches.
+    function detectMode(root, tags) {
+        var best = null;
+        var bestScore = 0;
+
+        ['id', 'alias', 'title'].forEach(function (mode) {
+            var seen = {};
+            var score = 0;
+
+            forEach(root.querySelectorAll('[data-bf-keys]'), function (control) {
+                (JSON.parse(control.getAttribute('data-bf-keys'))[mode] || []).forEach(function (key) {
+                    if (!seen[key] && tags[key]) {
+                        seen[key] = true;
+                        score++;
+                    }
+                });
+            });
+
+            if (score > bestScore) {
+                best = mode;
+                bestScore = score;
+            }
+        });
+
+        return best;
+    }
+
     function init(root) {
         var filterRoot = findFilterRoot(root.getAttribute('data-bf-target'));
 
@@ -95,15 +180,39 @@
             return;
         }
 
+        var items = getItems(filterRoot);
+        var menu = readYooMenu(root, filterRoot);
+        var attr = menu.attr || 'data-tag';
+        var tags = readItemTags(items, attr);
+        var mode = root.getAttribute('data-bf-mode') || 'auto';
+        var matched = true;
+
+        if (mode === 'auto') {
+            mode = detectMode(root, tags);
+            matched = !!mode;
+            mode = mode || 'id';
+        } else {
+            matched = !!detectMode(root, tags);
+        }
+
+        useMode(root, attr, mode);
+
+        if (!matched) {
+            console.warn(
+                '[Brand Filter] None of the grid\'s tags matches a category ID, alias or title, so the filter cannot work. ' +
+                    'Map the Tags field of the Grid items to the article\'s Category › ID. Tags found on the grid:',
+                Object.keys(tags).slice(0, 20)
+            );
+        }
+
         mount(root, filterRoot);
 
         var useHash = root.getAttribute('data-bf-hash') === '1';
         var brands = root.querySelectorAll('[data-bf-brand]');
         var subGroups = root.querySelectorAll('[data-bf-subs]');
 
-        if (root.getAttribute('data-bf-hide-empty') === '1') {
-            var items = getItems(filterRoot);
-
+        // Hide buttons with no products, unless nothing matches at all (then the setup is wrong, not the data).
+        if (matched && root.getAttribute('data-bf-hide-empty') === '1') {
             Array.prototype.forEach.call(root.querySelectorAll('[data-bf-filter]'), function (control) {
                 var selector = control.getAttribute('data-bf-filter');
 

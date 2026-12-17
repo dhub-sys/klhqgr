@@ -26,7 +26,7 @@ Module για το Joomla που βάζει πάνω από το Grid των π�
 3. **Το module (Content → Site Modules → New → Brand Filter):**
    - **Κατηγορίες μαρκών:** επιλέξτε Nicochem, Powerchem και Delta Cleaning (πολλαπλή επιλογή). Εμφανίζονται με τη σειρά του Category Manager.
    - **Grid (CSS selector):** `.js-brand-grid` (η προεπιλογή).
-   - **Τι έχει αντιστοιχιστεί στα Tags:** Category › ID (η προεπιλογή).
+   - **Τι έχει αντιστοιχιστεί στα Tags:** Αυτόματα (η προεπιλογή).
    - Εμφανίστε το στη σελίδα «Προϊόντα»: με ένα **Module** element του Builder πάνω από το Grid, ή σε θέση module της σελίδας με το menu item «Προϊόντα» στο Menu Assignment.
 
 Δεν έχει σημασία πού ακριβώς μπαίνει το module στη σελίδα: το script το μετακινεί μέσα στο Grid, στη θέση του δικού του μενού.
@@ -48,7 +48,8 @@ Module για το Joomla που βάζει πάνω από το Grid των π�
 ## Αν κάτι δεν δουλεύει
 
 - **Το φίλτρο δεν εμφανίζεται** και η κονσόλα του browser γράφει `[Brand Filter] No YOOtheme Grid with Filter enabled`: το Filter του Grid δεν είναι ενεργό, ή το class του Grid δεν ταιριάζει με τη ρύθμιση του module.
-- **Πατάω μάρκα και δεν μένει κανένα προϊόν:** ελέγξτε τι έχει αντιστοιχιστεί στα Tags του Grid. Με δεξί κλικ → Inspect σε ένα προϊόν, το στοιχείο του grid πρέπει να έχει `data-tag="12"` (το ID της κατηγορίας). Αν το Builder δεν δίνει το ID αλλά δίνει το Alias ή το Title, αντιστοιχίστε εκείνο και αλλάξτε ανάλογα τη ρύθμιση «Τι έχει αντιστοιχιστεί στα Tags». Με Alias ή Title όμως, δύο μάρκες με υποκατηγορία του ίδιου ονόματος (π.χ. «Σαπούνια») μπερδεύονται. Γι' αυτό το ID είναι η ασφαλέστερη επιλογή.
+- **Εμφανίζεται μόνο το «Όλα τα προϊόντα» ή πατάω μάρκα και δεν μένει κανένα προϊόν:** τα tags των προϊόντων στο Grid δεν ταιριάζουν με τις κατηγορίες. Πατήστε F12 → Console: το module γράφει `[Brand Filter] None of the grid's tags matches…` και δείχνει ποια tags βρήκε. Αντιστοιχίστε το πεδίο **Tags** των items του Grid στο **Category › ID** του άρθρου. Όχι στο «Tags» του άρθρου: αυτά είναι τα tags του Joomla και συνήθως είναι κενά.
+- **Τι έχει αντιστοιχιστεί στα Tags:** με την προεπιλογή «Αυτόματα» το module καταλαβαίνει μόνο του αν τα tags είναι ID, alias ή τίτλος κατηγορίας. Με alias ή τίτλο όμως, δύο μάρκες με υποκατηγορία του ίδιου ονόματος (π.χ. «Σαπούνια») μπερδεύονται. Γι' αυτό το ID είναι η ασφαλέστερη επιλογή.
 - **Λείπουν προϊόντα:** ανεβάστε το Limit στο Dynamic content του Grid.
 
 ## Αρχεία
@@ -56,7 +57,7 @@ Module για το Joomla που βάζει πάνω από το Grid των π�
 - `mod_brandfilter/`: το module: `mod_brandfilter.php` (διαβάζει τις κατηγορίες), `tmpl/default.php` (HTML), `media/js/brandfilter.js` και `media/css/brandfilter.css`.
 - `build.sh`: φτιάχνει το `dist/mod_brandfilter.zip`.
 - `demo/index.html`: σελίδα επίδειξης με ψεύτικα προϊόντα και τη δομή HTML του YOOtheme Grid. Ανοίγει απευθείας στον browser.
-- `tests/`: `render.php` τρέχει το module έξω από το Joomla και φτιάχνει τη σελίδα επίδειξης· `filter.test.js` τη δοκιμάζει στον Chromium με Playwright.
+- `tests/`: `render.php` τρέχει το module έξω από το Joomla και φτιάχνει τη σελίδα επίδειξης· `filter.test.js` και `variants.test.js` τη δοκιμάζουν στον Chromium με Playwright.
 
 ```bash
 php tests/render.php > demo/index.html
