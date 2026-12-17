@@ -48,7 +48,7 @@ const visible = (page) =>
     await page.waitForTimeout(500);
     assert.deepEqual(await visible(page), ['Delta Cleaning Χλώριο 4L', 'Delta Cleaning Τζάμια 750ml']);
     await page.click('[data-bf-brand="nicochem"]');
-    await page.click('[data-bf-subs="nicochem"] [data-bf-sub="katharistiko-wc"]');
+    await page.click('.el-nav [data-bf-sub="katharistiko-wc"] a');
     await page.waitForTimeout(500);
     assert.deepEqual(await visible(page), ['Nicochem WC gel 750ml']);
     await page.close();

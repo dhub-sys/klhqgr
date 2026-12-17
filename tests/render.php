@@ -186,12 +186,14 @@ namespace {
 		<!-- Where the module sits (Builder "Module" element or a module position) -->
 		<?= $filter ?>
 
-		<!-- A YOOtheme Grid element with Filter enabled and class js-brand-grid -->
-		<div class="uk-margin js-brand-grid" uk-filter="target: .js-filter; animation: fade">
-			<ul class="el-nav uk-margin uk-subnav uk-subnav-pill" uk-margin><?= $nav ?></ul>
-			<div class="js-filter uk-child-width-1-2@s uk-child-width-1-3@m uk-grid-match" uk-grid><?= $items ?>
+		<!-- A YOOtheme Grid element with Filter enabled (Style: Tabs, Don't wrap) and class js-brand-grid -->
+		<!-- grid -->
+		<div uk-filter="target: .js-filter; animation: fade" class="js-brand-grid uk-margin">
+			<ul class="el-nav uk-tab uk-flex-nowrap uk-margin"><?= $nav ?></ul>
+			<div class="uk-grid js-filter uk-child-width-1-2@s uk-child-width-1-3@m uk-grid-match" uk-grid><?= $items ?>
 			</div>
 		</div>
+		<!-- /grid -->
 	</div>
 </div>
 </body>

@@ -21,18 +21,25 @@ const visible = (page) =>
     );
 
 const state = (page) =>
-    page.evaluate(() => ({
-        brand: [...document.querySelectorAll('.bf-brand.bf-current')].map((b) => b.dataset.bfBrand),
-        openSubs: [...document.querySelectorAll('[data-bf-subs]:not([hidden])')].map((g) => g.dataset.bfSubs),
-        sub: [...document.querySelectorAll('[data-bf-subs]:not([hidden]) .bf-sub.bf-current')].map((s) => s.dataset.bfSub),
-        hash: location.hash,
-    }));
+    page.evaluate(() => {
+        const nav = document.querySelector('.el-nav');
+        return {
+            brand: [...document.querySelectorAll('.bf-brand.bf-current')].map((b) => b.dataset.bfBrand),
+            open: document.querySelector('[data-bf]').dataset.bfOpen,
+            navShown: !!nav && !nav.hidden,
+            navSubs: nav ? [...nav.querySelectorAll('[data-bf-sub]')].map((s) => s.dataset.bfSub) : [],
+            sub: [...document.querySelectorAll('.el-nav .bf-current[data-bf-sub]')].map((s) => s.dataset.bfSub),
+            hash: location.hash,
+        };
+    });
+
+const sub = (alias) => `.el-nav [data-bf-sub="${alias}"] a`;
 
 const settle = (page) => page.waitForTimeout(500);
 
 (async () => {
     const browser = await chromium.launch();
-    const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
+    let page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
 
@@ -45,61 +52,72 @@ const settle = (page) => page.waitForTimeout(500);
     await page.goto(url);
     await settle(page);
 
-    // YOOtheme's own menu is gone and the module sits inside the uk-filter container.
-    assert.equal(await page.$$eval('.el-nav', (n) => n.length), 0, 'YOOtheme menu removed');
+    // The brand row sits in the uk-filter container, above YOOtheme's menu, which has lost its tag buttons.
     assert.ok(await page.$eval('[data-bf]', (el) => !!el.closest('[uk-filter]')), 'filter moved into uk-filter');
+    assert.ok(await page.$eval('[data-bf]', (el) => el.nextElementSibling.classList.contains('el-nav')), 'brands above the menu');
+    assert.equal(await page.$$eval('.el-nav [uk-filter-control]:not([data-bf-sub])', (n) => n.length), 0, 'tag buttons gone');
     assert.equal((await visible(page)).length, 9, 'all products at start');
-    assert.deepEqual((await state(page)).openSubs, [], 'no subcategories at start');
+    let s = await state(page);
+    assert.equal(s.open, '', 'no subcategories at start');
+    assert.equal(s.navShown, false, 'menu hidden until a brand is chosen');
     assert.deepEqual(
         await page.$$eval('[data-bf-brand]', (b) => b.map((x) => x.dataset.bfBrand)),
         ['', 'nicochem', 'powerchem', 'delta-cleaning'],
         'brands in Category Manager order'
     );
-
-    // A subcategory with no products is hidden.
-    assert.ok(await page.$eval('[data-bf-sub="adeia"]', (b) => b.hidden), 'empty subcategory hidden');
     if (shots) await page.screenshot({ path: path.join(shots, '1-start.png'), fullPage: true });
 
-    // Brand: all its products, including the ones in the brand category itself.
+    // Brand: all its products, including the ones in the brand category itself; its subcategories in the menu.
     await page.click('[data-bf-brand="nicochem"]');
     await settle(page);
     assert.deepEqual(await visible(page), ['10', '11', '11', '12', '13']);
-    let s = await state(page);
+    s = await state(page);
     assert.deepEqual(s.brand, ['nicochem']);
-    assert.deepEqual(s.openSubs, ['nicochem']);
+    assert.equal(s.open, 'nicochem');
+    assert.equal(s.navShown, true);
+    // The empty subcategory is left out.
+    assert.deepEqual(
+        await page.$$eval('.el-nav [data-bf-sub]', (n) => n.filter((x) => !x.hidden).map((x) => x.dataset.bfSub)),
+        ['', 'aporrypantika-piaton', 'sapounia', 'katharistiko-wc']
+    );
     assert.deepEqual(s.sub, ['']);
     assert.equal(s.hash, '#nicochem');
     if (shots) await page.screenshot({ path: path.join(shots, '2-nicochem.png'), fullPage: true });
 
     // Subcategory.
-    await page.click('[data-bf-subs="nicochem"] [data-bf-sub="sapounia"]');
+    await page.click(sub('sapounia'));
     await settle(page);
     assert.deepEqual(await visible(page), ['12']);
     s = await state(page);
     assert.deepEqual(s.brand, ['nicochem'], 'brand stays marked');
     assert.deepEqual(s.sub, ['sapounia']);
+    assert.ok(await page.$eval(sub('sapounia'), (a) => a.parentNode.classList.contains('uk-active')), 'theme active class');
     assert.equal(s.hash, '#nicochem/sapounia');
     if (shots) await page.screenshot({ path: path.join(shots, '3-nicochem-sapounia.png'), fullPage: true });
 
     // "Όλα" of the brand goes back to the whole brand.
-    await page.click('[data-bf-subs="nicochem"] [data-bf-sub=""]');
+    await page.click(sub(''));
     await settle(page);
     assert.deepEqual(await visible(page), ['10', '11', '11', '12', '13']);
 
-    // Another brand: its own subcategories, the same-named one matches only its products.
+    // Another brand: its own subcategories replace the first brand's.
     await page.click('[data-bf-brand="powerchem"]');
     await settle(page);
     assert.deepEqual(await visible(page), ['21', '22']);
-    assert.deepEqual((await state(page)).openSubs, ['powerchem']);
-    await page.click('[data-bf-subs="powerchem"] [data-bf-sub="sapounia"]');
+    s = await state(page);
+    assert.equal(s.open, 'powerchem');
+    assert.deepEqual(s.navSubs, ['', 'aporrypantika-piaton', 'sapounia']);
+    await page.click(sub('sapounia'));
     await settle(page);
     assert.deepEqual(await visible(page), ['22']);
 
-    // A brand with no subcategories shows no second row.
+    // A brand with no subcategories hides the menu.
     await page.click('[data-bf-brand="delta-cleaning"]');
     await settle(page);
     assert.deepEqual(await visible(page), ['30', '30']);
-    assert.deepEqual((await state(page)).openSubs, []);
+    s = await state(page);
+    assert.equal(s.open, '');
+    assert.equal(s.navShown, false);
 
     // All products.
     await page.click('[data-bf-brand=""]');
@@ -107,13 +125,41 @@ const settle = (page) => page.waitForTimeout(500);
     assert.equal((await visible(page)).length, 9);
     assert.equal((await state(page)).hash, '');
 
-    // A link with the choice in it.
+    // The customizer renders the Grid again: the filter goes back in and keeps the choice.
+    await page.click('[data-bf-brand="nicochem"]');
+    await page.click(sub('katharistiko-wc'));
+    await settle(page);
+    const html = fs.readFileSync(path.join(root, 'demo/index.html'), 'utf8');
+    const fresh = html.slice(html.indexOf('<!-- grid -->'), html.indexOf('<!-- /grid -->'));
+    await page.evaluate((markup) => {
+        document.querySelector('.js-brand-grid').outerHTML = markup.replace('<!-- grid -->', '');
+    }, fresh);
+    await page.waitForTimeout(800);
+    assert.equal(await page.$$eval('.el-nav [uk-filter-control]:not([data-bf-sub])', (n) => n.length), 0, 'tag buttons gone again');
+    assert.ok(await page.$eval('[data-bf]', (el) => !!el.closest('.js-brand-grid')), 'filter back in the new grid');
+    assert.deepEqual(await visible(page), ['13'], 'choice kept');
+    s = await state(page);
+    assert.deepEqual(s.brand, ['nicochem']);
+    assert.deepEqual(s.sub, ['katharistiko-wc']);
+    await page.click('[data-bf-brand="powerchem"]');
+    await settle(page);
+    assert.deepEqual(await visible(page), ['21', '22'], 'filters after the new render');
+
+    // A link with the choice in it, opened in a new page.
+    await page.close();
+    page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.route('https://cdn.jsdelivr.net/**', (route) => {
+        const file = route.request().url().includes('.css') ? 'css/uikit.min.css' : 'js/uikit.min.js';
+        route.fulfill({ path: path.join(uikit, file) });
+    });
     await page.goto(url + '#powerchem/sapounia');
     await page.waitForTimeout(800);
     assert.deepEqual(await visible(page), ['22']);
     s = await state(page);
     assert.deepEqual(s.brand, ['powerchem']);
     assert.deepEqual(s.sub, ['sapounia']);
+    assert.equal(s.hash, '#powerchem/sapounia');
 
     // Phone.
     if (shots) {

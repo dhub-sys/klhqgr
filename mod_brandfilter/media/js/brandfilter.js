@@ -5,10 +5,13 @@
  * mapped to the article's category (see README). YOOtheme then wraps the grid
  * in a UIkit `uk-filter` container and writes each item's tags into data-tag.
  *
- * This script moves the module's buttons into that container in place of
- * YOOtheme's own tag menu. The buttons are ordinary `uk-filter-control`s, so
- * UIkit does the filtering and its animation; the script only shows the
- * subcategories of the chosen brand and marks the current choice.
+ * This script puts the brand row into that container, above YOOtheme's own
+ * filter menu, and fills that menu with the subcategories of the chosen brand
+ * in place of YOOtheme's tag buttons. The menu keeps the style, alignment and
+ * wrapping set in the Grid's Filter settings. Every button is an ordinary
+ * `uk-filter-control`, so UIkit does the filtering and its animation.
+ *
+ * When the YOOtheme customizer renders the Grid again, the filter goes back in.
  */
 (function () {
     'use strict';
@@ -35,7 +38,15 @@
         return document.querySelector('[uk-filter]');
     }
 
-    // The items of the grid: the children of the uk-filter target (YOOtheme uses .js-filter).
+    // The grid itself: the uk-filter target (YOOtheme uses .js-filter).
+    function getTarget(filterRoot) {
+        var options = filterRoot.getAttribute('uk-filter') || '';
+        var match = options.match(/target:\s*([^;]+)/);
+
+        return match ? match[1].trim() : options.indexOf(':') === -1 && options.trim() ? options.trim() : '.js-filter';
+    }
+
+    // The items of the grid: the children of the uk-filter target.
     function getItems(filterRoot) {
         var options = filterRoot.getAttribute('uk-filter') || '';
         var match = options.match(/target:\s*([^;]+)/);
@@ -60,30 +71,63 @@
         }).length;
     }
 
-    // Take YOOtheme's tag menu out, and put the filter where it was.
-    function mount(root, filterRoot) {
-        var menus = [];
+    // The outermost element around `el` inside the filter container that does not also hold the grid.
+    function branchOf(el, filterRoot, list) {
+        while (el.parentNode && el.parentNode !== filterRoot && !(list && el.parentNode.contains(list))) {
+            el = el.parentNode;
+        }
 
-        Array.prototype.forEach.call(filterRoot.querySelectorAll('[uk-filter-control],[data-uk-filter-control]'), function (control) {
-            if (root.contains(control)) {
+        return el;
+    }
+
+    // Put the brand row above YOOtheme's filter menu and empty that menu of its tag buttons.
+    // Returns the menu, which then holds the subcategories, and the block around it.
+    function mount(root, filterRoot, list) {
+        var nav = null;
+        var branches = [];
+
+        forEach(filterRoot.querySelectorAll('[uk-filter-control],[data-uk-filter-control]'), function (control) {
+            if (root.contains(control) || control.hasAttribute('data-bf-sub')) {
                 return;
             }
 
             var menu = control.closest('ul') || control.parentNode;
+            var branch = branchOf(menu, filterRoot, list);
 
-            if (menus.indexOf(menu) === -1) {
-                menus.push(menu);
+            nav = nav || menu;
+
+            if (branches.indexOf(branch) === -1) {
+                branches.push(branch);
             }
         });
 
-        if (menus.length) {
-            menus[0].parentNode.insertBefore(root, menus[0]);
-            menus.forEach(function (menu) {
-                menu.parentNode && menu.parentNode.removeChild(menu);
+        if (nav) {
+            branches[0].parentNode.insertBefore(root, branches[0]);
+
+            while (nav.firstChild) {
+                nav.removeChild(nav.firstChild);
+            }
+
+            branches.slice(1).forEach(function (branch) {
+                branch.parentNode && branch.parentNode.removeChild(branch);
             });
-        } else {
-            filterRoot.insertBefore(root, filterRoot.firstChild);
+
+            return { nav: nav, branch: branches[0] };
         }
+
+        // No YOOtheme menu (its "All" control and tags are off): a plain one of our own.
+        var wrap = document.createElement('div');
+        var ul = document.createElement('ul');
+
+        wrap.className = 'bf-nav uk-margin';
+        ul.className = 'uk-subnav';
+        wrap.appendChild(ul);
+
+        var before = list ? branchOf(list, filterRoot, null) : filterRoot.firstChild;
+        filterRoot.insertBefore(wrap, before);
+        filterRoot.insertBefore(root, wrap);
+
+        return { nav: ul, branch: wrap };
     }
 
     function forEach(list, fn) {
@@ -179,142 +223,237 @@
         return best;
     }
 
+    function setPressed(control, on) {
+        control.classList.toggle('bf-current', on);
+        (control.querySelector('a,button') || control).setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+
+    function press(control) {
+        (control.querySelector('a,button') || control).click();
+    }
+
     function init(root) {
-        var filterRoot = findFilterRoot(root.getAttribute('data-bf-target'));
-
-        if (!filterRoot) {
-            console.warn('[Brand Filter] No YOOtheme Grid with Filter enabled was found. Enable Filter on the Grid element and give it the class set in the module.');
-            root.hidden = true;
-            return;
-        }
-
-        var items = getItems(filterRoot);
-        var menu = readYooMenu(root, filterRoot);
-        var attr = menu.attr || 'data-tag';
-        var tags = readItemTags(items, attr);
-        var wanted = root.getAttribute('data-bf-mode') || 'auto';
-        var detected = detectMode(root, tags);
-        var matched = !!detected;
-        var mode = wanted;
-
-        // The setting is followed only if it matches the grid; otherwise use what does.
-        if (wanted === 'auto' || !scoreMode(root, tags, wanted)) {
-            if (wanted !== 'auto' && detected) {
-                console.warn(
-                    '[Brand Filter] The module is set to Category › ' + wanted + ', but the grid\'s tags are Category › ' +
-                        detected + ' values. Using ' + detected + '. Set "Τι έχει αντιστοιχιστεί στα Tags" to Αυτόματα.'
-                );
-            }
-
-            mode = detected || (wanted === 'auto' ? 'id' : wanted);
-        }
-
-        useMode(root, attr, mode);
-
-        if (!matched) {
-            console.warn(
-                '[Brand Filter] None of the grid\'s tags matches the brand categories or their subcategories, so the filter cannot work. ' +
-                    'Check that the product categories sit inside their brand category, and that the Tags field of the Grid items ' +
-                    'is mapped to the article\'s Category › ID. Tags found on the grid:',
-                Object.keys(tags).slice(0, 20)
-            );
-        }
-
-        mount(root, filterRoot);
-
         var useHash = root.getAttribute('data-bf-hash') === '1';
         var brands = root.querySelectorAll('[data-bf-brand]');
-        var subGroups = root.querySelectorAll('[data-bf-subs]');
+        var state = { filterRoot: null, nav: null, branch: null, group: null, brand: '', sub: '', warned: false };
 
-        // Hide buttons with no products, unless nothing matches at all (then the setup is wrong, not the data).
-        if (matched && root.getAttribute('data-bf-hide-empty') === '1') {
-            Array.prototype.forEach.call(root.querySelectorAll('[data-bf-filter]'), function (control) {
-                var selector = control.getAttribute('data-bf-filter');
-
-                if (selector && !count(items, selector)) {
-                    control.hidden = true;
-                }
-            });
+        function groupOf(brandAlias) {
+            return brandAlias ? root.querySelector('[data-bf-subs="' + cssEscape(brandAlias) + '"]') : null;
         }
 
-        function setPressed(control, on) {
-            control.classList.toggle('bf-current', on);
-            control.setAttribute('aria-pressed', on ? 'true' : 'false');
+        // Subcategory buttons of the shown brand, wherever they are now.
+        function subsOf(group) {
+            return group === state.group && state.nav
+                ? state.nav.querySelectorAll('[data-bf-sub]')
+                : group
+                    ? group.querySelectorAll('[data-bf-sub]')
+                    : [];
         }
 
-        function show(brandAlias, subAlias) {
-            Array.prototype.forEach.call(brands, function (brand) {
+        // Move the shown subcategories from the menu back to their group in the module.
+        function putBack() {
+            if (state.group && state.nav) {
+                forEach(state.nav.querySelectorAll('[data-bf-sub]'), function (sub) {
+                    state.group.appendChild(sub);
+                });
+            }
+
+            state.group = null;
+        }
+
+        function show(brandAlias, subAlias, keepUrl) {
+            var group = groupOf(brandAlias);
+
+            forEach(brands, function (brand) {
                 setPressed(brand, brand.getAttribute('data-bf-brand') === brandAlias);
             });
 
-            Array.prototype.forEach.call(subGroups, function (group) {
-                var open = brandAlias !== '' && group.getAttribute('data-bf-subs') === brandAlias;
+            if (group !== state.group) {
+                putBack();
 
-                if (open && group.hidden) {
-                    group.hidden = false;
-                    group.classList.remove('bf-subs--in');
-                    void group.offsetWidth;
-                    group.classList.add('bf-subs--in');
-                } else if (!open) {
-                    group.hidden = true;
+                if (group && state.nav) {
+                    forEach(group.querySelectorAll('[data-bf-sub]'), function (sub) {
+                        state.nav.appendChild(sub);
+                    });
+                    state.group = group;
+
+                    state.nav.classList.remove('bf-subs--in');
+                    void state.nav.offsetWidth;
+                    state.nav.classList.add('bf-subs--in');
                 }
+            }
 
-                Array.prototype.forEach.call(group.querySelectorAll('[data-bf-sub]'), function (sub) {
-                    setPressed(sub, open && sub.getAttribute('data-bf-sub') === subAlias);
-                });
+            if (state.branch) {
+                state.branch.hidden = !group;
+            }
+
+            forEach(subsOf(group), function (sub) {
+                setPressed(sub, sub.getAttribute('data-bf-sub') === subAlias);
             });
 
+            state.brand = brandAlias;
+            state.sub = subAlias;
             root.classList.toggle('bf--has-brand', brandAlias !== '');
+            root.setAttribute('data-bf-open', group ? brandAlias : '');
 
-            if (useHash && window.history && history.replaceState) {
-                var hash = brandAlias ? '#' + brandAlias + (subAlias ? '/' + subAlias : '') : ' ';
-                history.replaceState(null, '', hash === ' ' ? location.pathname + location.search : hash);
+            if (useHash && !keepUrl && window.history && history.replaceState) {
+                var hash = brandAlias ? '#' + brandAlias + (subAlias ? '/' + subAlias : '') : '';
+                history.replaceState(null, '', hash || location.pathname + location.search);
             }
         }
 
-        root.addEventListener('click', function (e) {
-            var control = e.target.closest('[data-bf-brand],[data-bf-sub]');
+        // Choose a brand and subcategory as a click would, so that UIkit filters too.
+        function select(brandAlias, subAlias) {
+            var brand = root.querySelector('[data-bf-brand="' + cssEscape(brandAlias) + '"]');
+            var sub = null;
 
-            if (!control || !root.contains(control)) {
+            if (subAlias) {
+                forEach(subsOf(groupOf(brandAlias)), function (control) {
+                    if (control.getAttribute('data-bf-sub') === subAlias) {
+                        sub = control;
+                    }
+                });
+            }
+
+            if (sub || brand) {
+                press(sub || brand);
+            }
+        }
+
+        function applyHash() {
+            var parts = decodeURIComponent(location.hash.replace(/^#/, '')).split('/');
+
+            if (parts[0] && root.querySelector('[data-bf-brand="' + cssEscape(parts[0]) + '"]')) {
+                select(parts[0], parts[1] || '');
+            }
+        }
+
+        function warn() {
+            if (!state.warned) {
+                state.warned = true;
+                console.warn.apply(console, arguments);
+            }
+        }
+
+        function attach() {
+            putBack();
+
+            var filterRoot = findFilterRoot(root.getAttribute('data-bf-target'));
+
+            if (!filterRoot) {
+                warn('[Brand Filter] No YOOtheme Grid with Filter enabled was found. Enable Filter on the Grid element and give it the class set in the module.');
+                root.hidden = true;
                 return;
             }
 
-            if (control.hasAttribute('data-bf-brand')) {
+            root.hidden = false;
+
+            var items = getItems(filterRoot);
+            var menu = readYooMenu(root, filterRoot);
+            var attr = menu.attr || 'data-tag';
+            var tags = readItemTags(items, attr);
+            var wanted = root.getAttribute('data-bf-mode') || 'auto';
+            var detected = detectMode(root, tags);
+            var matched = !!detected;
+            var mode = wanted;
+
+            // The setting is followed only if it matches the grid; otherwise use what does.
+            if (wanted === 'auto' || !scoreMode(root, tags, wanted)) {
+                if (wanted !== 'auto' && detected) {
+                    warn(
+                        '[Brand Filter] The module is set to Category › ' + wanted + ', but the grid\'s tags are Category › ' +
+                            detected + ' values. Using ' + detected + '. Set "Τι έχει αντιστοιχιστεί στα Tags" to Αυτόματα.'
+                    );
+                }
+
+                mode = detected || (wanted === 'auto' ? 'id' : wanted);
+            }
+
+            useMode(root, attr, mode);
+
+            if (!matched) {
+                warn(
+                    '[Brand Filter] None of the grid\'s tags matches the brand categories or their subcategories, so the filter cannot work. ' +
+                        'Check that the product categories sit inside their brand category, and that the Tags field of the Grid items ' +
+                        'is mapped to the article\'s Category › ID. Tags found on the grid:',
+                    Object.keys(tags).slice(0, 20)
+                );
+            }
+
+            var mounted = mount(root, filterRoot, filterRoot.querySelector(getTarget(filterRoot)));
+
+            state.filterRoot = filterRoot;
+            state.nav = mounted.nav;
+            state.branch = mounted.branch;
+
+            // The brand row lines up and wraps like the Grid's filter menu.
+            var navStyle = getComputedStyle(mounted.nav);
+            root.style.setProperty('--bf-justify', navStyle.justifyContent && navStyle.justifyContent !== 'normal' ? navStyle.justifyContent : 'flex-start');
+            root.classList.toggle('bf--nowrap', navStyle.flexWrap === 'nowrap');
+            mounted.nav.classList.toggle('bf-nav-scroll', navStyle.flexWrap === 'nowrap');
+
+            // Hide buttons with no products, unless nothing matches at all (then the setup is wrong, not the data).
+            forEach(root.querySelectorAll('[data-bf-filter]'), function (control) {
+                var selector = control.getAttribute('data-bf-filter');
+
+                control.hidden = matched && root.getAttribute('data-bf-hide-empty') === '1' && !!selector && !count(items, selector);
+            });
+
+            var brand = state.brand;
+            var sub = state.sub;
+
+            // Start from all products, leaving the URL alone: it may hold the choice to open.
+            show('', '', true);
+            root.classList.add('bf--ready');
+
+            whenUIkitReady(filterRoot, function () {
+                if (brand) {
+                    select(brand, sub);
+                } else if (useHash) {
+                    applyHash();
+                }
+            });
+        }
+
+        document.addEventListener('click', function (e) {
+            var control = e.target.closest('[data-bf-brand],[data-bf-sub]');
+
+            if (!control) {
+                return;
+            }
+
+            if (control.hasAttribute('data-bf-brand') && root.contains(control)) {
                 show(control.getAttribute('data-bf-brand'), '');
-            } else {
-                var group = control.closest('[data-bf-subs]');
-                show(group.getAttribute('data-bf-subs'), control.getAttribute('data-bf-sub'));
+            } else if (control.hasAttribute('data-bf-sub') && (root.contains(control) || (state.nav && state.nav.contains(control)))) {
+                var group = control.closest('[data-bf-subs]') || state.group;
+
+                if (group) {
+                    show(group.getAttribute('data-bf-subs'), control.getAttribute('data-bf-sub'));
+                }
             }
         });
 
-        // Open the choice written in the URL, e.g. #nicochem or #nicochem/sapounia.
-        function applyHash() {
-            var parts = decodeURIComponent(location.hash.replace(/^#/, '')).split('/');
-            var brand = parts[0] ? root.querySelector('[data-bf-brand="' + cssEscape(parts[0]) + '"]') : null;
-
-            if (!brand) {
-                return false;
-            }
-
-            var sub = null;
-
-            if (parts[1]) {
-                var group = root.querySelector('[data-bf-subs="' + cssEscape(parts[0]) + '"]');
-                sub = group && group.querySelector('[data-bf-sub="' + cssEscape(parts[1]) + '"]');
-            }
-
-            // The click goes through UIkit (filtering) and the listener above (buttons, URL).
-            (sub || brand).click();
-
-            return true;
-        }
-
         if (useHash) {
-            whenUIkitReady(filterRoot, applyHash);
             window.addEventListener('hashchange', applyHash);
         }
 
-        root.classList.add('bf--ready');
+        // The YOOtheme customizer renders the Grid again on every change of its settings.
+        var pending = false;
+
+        new MutationObserver(function () {
+            if (!pending && (!root.isConnected || (state.filterRoot && !state.filterRoot.isConnected))) {
+                pending = true;
+                setTimeout(function () {
+                    pending = false;
+
+                    if (!root.isConnected || !state.filterRoot || !state.filterRoot.isConnected) {
+                        attach();
+                    }
+                }, 50);
+            }
+        }).observe(document.body, { childList: true, subtree: true });
+
+        attach();
     }
 
     function cssEscape(value) {

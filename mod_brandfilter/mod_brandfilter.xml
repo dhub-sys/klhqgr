@@ -3,7 +3,7 @@
 	<name>Brand Filter (YOOtheme Grid)</name>
 	<author>dhub-sys</author>
 	<creationDate>2026-12</creationDate>
-	<version>1.2.2</version>
+	<version>1.3.0</version>
 	<description>Φίλτρο δύο επιπέδων (μάρκα → υποκατηγορία) με logo, για Grid element του YOOtheme Pro με άρθρα Joomla.</description>
 
 	<files>
@@ -119,8 +119,8 @@
 					name="accent"
 					type="color"
 					default=""
-					label="Χρώμα επιλογής"
-					description="Αν μείνει κενό, χρησιμοποιείται το χρώμα του theme."
+					label="Χρώμα υπογράμμισης μάρκας"
+					description="Η γραμμή κάτω από την επιλεγμένη μάρκα. Αν μείνει κενό, παίρνει το χρώμα του κειμένου. Οι υποκατηγορίες ακολουθούν το στυλ του φίλτρου του Grid (Style, Alignment, Wrap)."
 				/>
 			</fieldset>
 

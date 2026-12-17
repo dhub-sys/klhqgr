@@ -53,18 +53,19 @@ if ($suffix = trim((string) $params->get('moduleclass_sfx', ''))) {
 		<?php endforeach; ?>
 	</div>
 
+	<?php // Each brand's subcategories; the script moves those of the chosen brand into the Grid's filter menu. ?>
 	<?php foreach ($brands as $brand) : ?>
 		<?php if ($brand->subs) : ?>
-			<div class="bf-subs" data-bf-subs="<?= $e($brand->alias) ?>" role="group" aria-label="<?= $e($brand->title) ?>" hidden>
-				<button type="button" class="bf-sub bf-current" data-bf-sub="" data-bf-keys="<?= $keys($brand) ?>" data-bf-filter="<?= $e($brand->filter) ?>" uk-filter-control="filter: <?= $e($brand->filter) ?>" aria-pressed="true">
-					<?= $e($params->get('sub_all_label', 'Όλα')) ?>
-				</button>
+			<ul class="bf-subs" data-bf-subs="<?= $e($brand->alias) ?>" hidden>
+				<li class="bf-sub" data-bf-sub="" data-bf-keys="<?= $keys($brand) ?>" data-bf-filter="<?= $e($brand->filter) ?>" uk-filter-control="filter: <?= $e($brand->filter) ?>">
+					<a href><?= $e($params->get('sub_all_label', 'Όλα')) ?></a>
+				</li>
 				<?php foreach ($brand->subs as $sub) : ?>
-					<button type="button" class="bf-sub" data-bf-sub="<?= $e($sub->alias) ?>" data-bf-keys="<?= $keys($sub) ?>" data-bf-filter="<?= $e($sub->filter) ?>" uk-filter-control="filter: <?= $e($sub->filter) ?>" aria-pressed="false">
-						<?= $e($sub->title) ?>
-					</button>
+					<li class="bf-sub" data-bf-sub="<?= $e($sub->alias) ?>" data-bf-keys="<?= $keys($sub) ?>" data-bf-filter="<?= $e($sub->filter) ?>" uk-filter-control="filter: <?= $e($sub->filter) ?>">
+						<a href><?= $e($sub->title) ?></a>
+					</li>
 				<?php endforeach; ?>
-			</div>
+			</ul>
 		<?php endif; ?>
 	<?php endforeach; ?>
 </div>
