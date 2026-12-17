@@ -103,7 +103,8 @@
                 return;
             }
 
-            var value = control.getAttribute('uk-filter-control') || control.getAttribute('data-uk-filter-control') || '';
+            // YOOtheme 5 writes JSON: {"filter":"[data-tag~=\"9\"]"}
+            var value = (control.getAttribute('uk-filter-control') || control.getAttribute('data-uk-filter-control') || '').replace(/\\"/g, '"');
             var re = /\[([\w-]+)\s*[~|^$*]?=\s*(['"]?)(.*?)\2\s*\]/g;
             var m;
 
@@ -199,8 +200,9 @@
 
         if (!matched) {
             console.warn(
-                '[Brand Filter] None of the grid\'s tags matches a category ID, alias or title, so the filter cannot work. ' +
-                    'Map the Tags field of the Grid items to the article\'s Category › ID. Tags found on the grid:',
+                '[Brand Filter] None of the grid\'s tags matches the brand categories or their subcategories, so the filter cannot work. ' +
+                    'Check that the product categories sit inside their brand category, and that the Tags field of the Grid items ' +
+                    'is mapped to the article\'s Category › ID. Tags found on the grid:',
                 Object.keys(tags).slice(0, 20)
             );
         }

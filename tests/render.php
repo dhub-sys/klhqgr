@@ -163,7 +163,8 @@ namespace {
 	}, $products));
 	$nav = "<li class=\"uk-active\" uk-filter-control><a href>All</a></li>";
 	foreach ($tags as $tag) {
-		$nav .= "<li uk-filter-control=\"[data-tag~='$tag']\"><a href>$tag</a></li>";
+		// As YOOtheme 5 writes it.
+		$nav .= '<li uk-filter-control="' . htmlspecialchars(json_encode(['filter' => "[data-tag~=\"$tag\"]"])) . '"><a href>' . htmlspecialchars($tag) . '</a></li>';
 	}
 	?>
 <!DOCTYPE html>
