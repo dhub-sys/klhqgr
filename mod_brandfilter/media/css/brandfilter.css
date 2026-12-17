@@ -258,6 +258,39 @@
     display: none !important;
 }
 
+.bf-more .uk-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+/* Loading: a small ring turns in the button. */
+.bf-spinner {
+    display: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: bf-spin 0.7s linear infinite;
+}
+
+.bf-more--loading .bf-spinner {
+    display: inline-block;
+}
+
+.bf-more--loading .uk-button {
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+@keyframes bf-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 /* The Grid's menu, when it opens with a brand's subcategories. */
 .bf-subs--in {
     animation: bf-in 0.25s ease-out;

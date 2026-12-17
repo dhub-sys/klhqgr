@@ -225,7 +225,8 @@
 
     /*
      * Load more: the grid shows a few rows, and a button below it shows more. With
-     * auto on, the next rows also come once the button is in view. Every product is
+     * auto on, once the button is fully in view it shows that it is loading for a
+     * moment, and the next rows come. Every product is
      * already on the page; the others are only hidden, so their lazy images wait.
      * Each new filter starts again from the first rows, counted among its products.
      */
@@ -236,6 +237,11 @@
 
         var rows = parseInt(root.getAttribute('data-bf-more'), 10) || 3;
         var auto = root.getAttribute('data-bf-more-auto') === '1';
+        var delay = parseInt(root.getAttribute('data-bf-more-delay'), 10);
+        var loading = false;
+        var timer = null;
+
+        delay = isNaN(delay) ? 600 : delay;
         var limit = 0;
         var selectors = null;
 
@@ -245,7 +251,8 @@
         box.className = 'bf-more uk-margin-medium-top uk-text-center';
         button.type = 'button';
         button.className = 'uk-button uk-button-' + (root.getAttribute('data-bf-more-button') || 'default');
-        button.textContent = root.getAttribute('data-bf-more-label') || 'Περισσότερα προϊόντα';
+        button.innerHTML = '<span class="bf-spinner" aria-hidden="true"></span><span class="bf-more-label"></span>';
+        button.lastChild.textContent = root.getAttribute('data-bf-more-label') || 'Περισσότερα προϊόντα';
         box.appendChild(button);
         list.parentNode.insertBefore(box, list.nextSibling);
 
@@ -292,37 +299,62 @@
         }
 
         function reset() {
+            // A load still on its way belongs to the old filter.
+            clearTimeout(timer);
+            loading = false;
+            box.classList.remove('bf-more--loading');
+            button.removeAttribute('aria-busy');
             limit = rows * columns();
             apply(false);
         }
 
         function more() {
+            loading = false;
+            box.classList.remove('bf-more--loading');
+            button.removeAttribute('aria-busy');
             limit += rows * columns();
             apply(true);
-            // A tall screen may already show the button again.
+            // A tall screen may show the button again at once.
             requestAnimationFrame(autoLoad);
         }
 
+        // The button in view: it shows that it is loading for a moment, then the next rows come.
         function autoLoad() {
-            if (!auto || box.hidden || !box.isConnected) {
+            if (!auto || loading || box.hidden || !box.isConnected) {
                 return;
             }
 
-            var rect = box.getBoundingClientRect();
+            var rect = button.getBoundingClientRect();
 
-            if (rect.top < window.innerHeight + 200 && rect.bottom > 0) {
-                more();
+            if (rect.bottom <= window.innerHeight && rect.top >= 0) {
+                loading = true;
+                box.classList.add('bf-more--loading');
+                button.setAttribute('aria-busy', 'true');
+                timer = setTimeout(more, delay);
             }
         }
 
-        button.addEventListener('click', more);
+        button.addEventListener('click', function () {
+            if (!loading) {
+                more();
+            }
+        });
 
-        if (auto && 'IntersectionObserver' in window) {
-            new IntersectionObserver(function (entries) {
-                if (entries[0].isIntersecting) {
-                    autoLoad();
+        if (auto) {
+            if ('IntersectionObserver' in window) {
+                new IntersectionObserver(function (entries) {
+                    if (entries[0].isIntersecting) {
+                        autoLoad();
+                    }
+                }, { threshold: 1 }).observe(button);
+            }
+
+            // A safety net where the observer fires before the button has fully come in.
+            window.addEventListener('scroll', function () {
+                if (!loading && !box.hidden) {
+                    requestAnimationFrame(autoLoad);
                 }
-            }, { rootMargin: '0px 0px 200px 0px' }).observe(box);
+            }, { passive: true });
         }
 
         // UIkit's filter: start again before it shows the new items, so the hidden ones do not flash.

@@ -79,14 +79,21 @@ const buttonShown = (page) => page.$eval('.bf-more', (b) => !b.hidden);
     assert.deepEqual(page.errors, []);
     await page.close();
 
-    // Automatic: scrolling down brings all the products, a few rows at a time.
-    page = await open(browser, {});
-    const first = await shown(page);
-    assert.ok(first >= 9 && first < 49, `some rows at first (${first})`);
-    let last = first;
-    for (let i = 0; i < 40 && (await buttonShown(page)); i++) {
-        await page.mouse.wheel(0, 800);
-        await page.waitForTimeout(250);
+    // Automatic: the button comes into view, shows that it is loading, then 3 more rows come.
+    page = await open(browser, {}, { width: 1200, height: 600 });
+    assert.equal(await shown(page), 9, 'first 3 rows, button below the window');
+    await page.$eval('.bf-more', (b) => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForSelector('.bf-more--loading', { timeout: 2000 });
+    assert.equal(await shown(page), 9, 'nothing new while it shows that it is loading');
+    if (shots) await page.screenshot({ path: path.join(shots, '9-loading.png') });
+    await page.waitForFunction(() => !document.querySelector('.bf-more--loading'), null, { timeout: 3000 });
+    assert.equal(await shown(page), 18, 'then three more rows');
+
+    // Scrolling on down brings all the products.
+    let last = 18;
+    for (let i = 0; i < 60 && (await buttonShown(page)); i++) {
+        await page.mouse.wheel(0, 600);
+        await page.waitForTimeout(900);
         const now = await shown(page);
         assert.ok(now >= last, 'only ever more');
         last = now;

@@ -3,7 +3,7 @@
 	<name>Brand Filter (YOOtheme Grid)</name>
 	<author>dhub-sys</author>
 	<creationDate>2026-12</creationDate>
-	<version>1.6.0</version>
+	<version>1.6.1</version>
 	<description>Φίλτρο δύο επιπέδων (μάρκα → υποκατηγορία) με logo, για Grid element του YOOtheme Pro με άρθρα Joomla.</description>
 
 	<files>
@@ -163,12 +163,23 @@
 					layout="joomla.form.field.radio.switcher"
 					default="1"
 					label="Αυτόματη φόρτωση στο scroll"
-					description="Όταν το κουμπί «Περισσότερα προϊόντα» φτάνει στην οθόνη, φορτώνουν μόνα τους τα επόμενα. Αλλιώς φορτώνουν μόνο με κλικ στο κουμπί."
+					description="Όταν το κουμπί «Περισσότερα προϊόντα» φανεί ολόκληρο στην οθόνη, δείχνει για λίγο ότι φορτώνει και εμφανίζονται μόνα τους τα επόμενα. Αλλιώς φορτώνουν μόνο με κλικ στο κουμπί."
 					showon="load_more:1"
 				>
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>
 				</field>
+				<field
+					name="more_delay"
+					type="number"
+					default="600"
+					min="0"
+					max="5000"
+					step="100"
+					label="Χρόνος ένδειξης φόρτωσης (ms)"
+					description="Πόση ώρα δείχνει το κουμπί ότι φορτώνει πριν εμφανιστούν οι επόμενες σειρές, στην αυτόματη φόρτωση."
+					showon="load_more:1[AND]more_auto:1"
+				/>
 				<field
 					name="more_label"
 					type="text"
