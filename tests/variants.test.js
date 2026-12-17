@@ -12,9 +12,9 @@ const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
 const uikit = process.env.UIKIT_DIR;
 
-async function open(browser, variant, setting = 'auto') {
-    const file = path.join(root, 'demo', `_${variant}_${setting}.html`);
-    fs.writeFileSync(file, execFileSync('php', [path.join(__dirname, 'render.php'), variant, setting]));
+async function open(browser, variant, setting = 'auto', wrap = 'scroll') {
+    const file = path.join(root, 'demo', `_${variant}_${setting}_${wrap}.html`);
+    fs.writeFileSync(file, execFileSync('php', [path.join(__dirname, 'render.php'), variant, setting, wrap]));
 
     const page = await browser.newPage();
     page.warnings = [];
@@ -69,6 +69,55 @@ const visible = (page) =>
     assert.equal(shown, 4, 'brands not hidden when no tag matches');
     assert.equal(page.warnings.length, 1);
     assert.match(page.warnings[0], /Category › ID/);
+    await page.close();
+
+    // One line with scrolling (the default), on a narrow desktop window with a mouse.
+    page = await open(browser, 'id');
+    await page.setViewportSize({ width: 520, height: 800 });
+    await page.click('[data-bf-brand="nicochem"]');
+    await page.waitForTimeout(500);
+    const row = (sel) =>
+        page.$eval(sel, (el) => ({
+            wrap: getComputedStyle(el).flexWrap,
+            overflows: el.scrollWidth > el.clientWidth,
+            left: el.scrollLeft,
+            more: el.classList.contains('bf-more-right'),
+        }));
+    let nav = await row('.el-nav');
+    assert.equal(nav.wrap, 'nowrap', 'menu kept in one line');
+    assert.ok(nav.overflows, 'menu wider than the window');
+    assert.ok(nav.more, 'right edge marked');
+    assert.equal((await row('.bf-brands')).wrap, 'nowrap', 'brands kept in one line');
+    await page.hover('.el-nav');
+    await page.mouse.wheel(0, 200);
+    await page.waitForTimeout(300);
+    nav = await row('.el-nav');
+    assert.ok(nav.left > 0, 'the mouse wheel scrolls the menu sideways');
+    // The chosen subcategory is brought into view.
+    await page.$eval('.el-nav', (el) => el.scrollTo({ left: 0, behavior: 'instant' }));
+    await page.$eval('.el-nav [data-bf-sub="katharistiko-wc"] a', (a) => a.click());
+    // Wait for the smooth scroll to end.
+    await page.waitForFunction(
+        () => {
+            const li = document.querySelector('.el-nav [data-bf-sub="katharistiko-wc"]');
+            const nav = li.parentNode.getBoundingClientRect();
+            const box = li.getBoundingClientRect();
+            return box.left >= nav.left - 1 && box.right <= nav.right + 1;
+        },
+        null,
+        { timeout: 3000 }
+    );
+    if (process.env.SHOTS_DIR) await page.screenshot({ path: path.join(process.env.SHOTS_DIR, '6-narrow-scroll.png') });
+    await page.close();
+
+    // "Πολλές γραμμές": the menu wraps.
+    page = await open(browser, 'id', 'auto', 'wrap');
+    await page.setViewportSize({ width: 520, height: 800 });
+    await page.click('[data-bf-brand="nicochem"]');
+    await page.waitForTimeout(500);
+    nav = await row('.el-nav');
+    assert.equal(nav.wrap, 'wrap');
+    assert.ok(!nav.overflows, 'wrapped menu fits');
     await page.close();
 
     await browser.close();

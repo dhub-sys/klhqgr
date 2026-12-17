@@ -3,7 +3,7 @@
 	<name>Brand Filter (YOOtheme Grid)</name>
 	<author>dhub-sys</author>
 	<creationDate>2026-12</creationDate>
-	<version>1.3.0</version>
+	<version>1.4.0</version>
 	<description>Φίλτρο δύο επιπέδων (μάρκα → υποκατηγορία) με logo, για Grid element του YOOtheme Pro με άρθρα Joomla.</description>
 
 	<files>
@@ -103,6 +103,17 @@
 				>
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>
+				</field>
+				<field
+					name="wrap"
+					type="list"
+					default="scroll"
+					label="Αναδίπλωση"
+					description="Για τις μάρκες και τις υποκατηγορίες. «Μία γραμμή με κύλιση»: ό,τι δεν χωράει κυλά οριζόντια (ροδέλα ποντικιού, δάχτυλο ή μπάρα κύλισης), σε υπολογιστή και κινητό."
+				>
+					<option value="scroll">Μία γραμμή με κύλιση</option>
+					<option value="wrap">Πολλές γραμμές</option>
+					<option value="grid">Όπως το φίλτρο του Grid</option>
 				</field>
 				<field
 					name="use_hash"

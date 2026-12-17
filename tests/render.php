@@ -126,6 +126,7 @@ namespace {
 		'tag_value'     => $argv[2] ?? 'auto',
 		'show_all'      => 1,
 		'use_hash'      => 1,
+		'wrap'          => $argv[3] ?? 'scroll',
 		'hide_empty'    => 1,
 		'muted_logos'   => 1,
 	]);
@@ -186,10 +187,10 @@ namespace {
 		<!-- Where the module sits (Builder "Module" element or a module position) -->
 		<?= $filter ?>
 
-		<!-- A YOOtheme Grid element with Filter enabled (Style: Tabs, Don't wrap) and class js-brand-grid -->
+		<!-- A YOOtheme Grid element with Filter enabled (Style: Tabs) and class js-brand-grid -->
 		<!-- grid -->
 		<div uk-filter="target: .js-filter; animation: fade" class="js-brand-grid uk-margin">
-			<ul class="el-nav uk-tab uk-flex-nowrap uk-margin"><?= $nav ?></ul>
+			<ul class="el-nav uk-tab uk-margin"><?= $nav ?></ul>
 			<div class="uk-grid js-filter uk-child-width-1-2@s uk-child-width-1-3@m uk-grid-match" uk-grid><?= $items ?>
 			</div>
 		</div>

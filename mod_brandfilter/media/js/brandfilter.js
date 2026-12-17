@@ -228,6 +228,71 @@
         (control.querySelector('a,button') || control).setAttribute('aria-pressed', on ? 'true' : 'false');
     }
 
+    // A row in one line that scrolls sideways: the mouse wheel scrolls it too, and its
+    // edges fade where more buttons are hidden.
+    function makeScroller(el) {
+        if (el.bfScroller) {
+            return el.bfScroller;
+        }
+
+        function edges() {
+            var max = el.scrollWidth - el.clientWidth;
+            el.classList.toggle('bf-more-left', el.scrollLeft > 1);
+            el.classList.toggle('bf-more-right', max - el.scrollLeft > 1);
+        }
+
+        el.addEventListener('scroll', edges, { passive: true });
+        window.addEventListener('resize', edges);
+
+        el.addEventListener('wheel', function (e) {
+            var max = el.scrollWidth - el.clientWidth;
+            var delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : 0;
+
+            // Leave the page to scroll once the row is at its end.
+            if (!delta || max <= 0 || (delta < 0 && el.scrollLeft <= 0) || (delta > 0 && el.scrollLeft >= max)) {
+                return;
+            }
+
+            e.preventDefault();
+            el.scrollBy({ left: delta, behavior: 'instant' });
+        }, { passive: false });
+
+        el.bfScroller = {
+            edges: edges,
+            // Bring a button fully into view.
+            reveal: function (child) {
+                if (!child || el.scrollWidth <= el.clientWidth) {
+                    return;
+                }
+
+                // Positions within the row, the same whether or not it is scrolling now.
+                var box = el.getBoundingClientRect();
+                var item = child.getBoundingClientRect();
+                var start = item.left - box.left + el.scrollLeft;
+                var end = item.right - box.left + el.scrollLeft;
+                var pad = 32;
+                var max = el.scrollWidth - el.clientWidth;
+                var target = null;
+
+                if (start - pad < el.scrollLeft) {
+                    target = start - pad;
+                } else if (end + pad > el.scrollLeft + el.clientWidth) {
+                    target = end + pad - el.clientWidth;
+                }
+
+                if (target !== null) {
+                    el.scrollTo({ left: Math.max(0, Math.min(max, target)) });
+                }
+
+                edges();
+            },
+        };
+
+        edges();
+
+        return el.bfScroller;
+    }
+
     function press(control) {
         (control.querySelector('a,button') || control).click();
     }
@@ -293,6 +358,12 @@
 
             state.brand = brandAlias;
             state.sub = subAlias;
+
+            if (state.scrollers && state.scrollers.length) {
+                state.scrollers[0].reveal(root.querySelector('.bf-brand.bf-current'));
+                state.scrollers[1].reveal(state.nav && state.nav.querySelector('.bf-current'));
+                state.scrollers[1].edges();
+            }
             root.classList.toggle('bf--has-brand', brandAlias !== '');
             root.setAttribute('data-bf-open', group ? brandAlias : '');
 
@@ -389,8 +460,14 @@
             // The brand row lines up and wraps like the Grid's filter menu.
             var navStyle = getComputedStyle(mounted.nav);
             root.style.setProperty('--bf-justify', navStyle.justifyContent && navStyle.justifyContent !== 'normal' ? navStyle.justifyContent : 'flex-start');
-            root.classList.toggle('bf--nowrap', navStyle.flexWrap === 'nowrap');
-            mounted.nav.classList.toggle('bf-nav-scroll', navStyle.flexWrap === 'nowrap');
+            var wrap = root.getAttribute('data-bf-wrap') || 'scroll';
+            var oneLine = wrap === 'scroll' || (wrap === 'grid' && navStyle.flexWrap === 'nowrap');
+
+            root.classList.toggle('bf--nowrap', oneLine);
+            root.classList.toggle('bf--wrap', wrap === 'wrap');
+            mounted.nav.classList.toggle('bf-nav-scroll', oneLine);
+            mounted.nav.classList.toggle('bf-nav-wrap', wrap === 'wrap');
+            state.scrollers = oneLine ? [makeScroller(root.querySelector('.bf-brands')), makeScroller(mounted.nav)] : [];
 
             // Hide buttons with no products, unless nothing matches at all (then the setup is wrong, not the data).
             forEach(root.querySelectorAll('[data-bf-filter]'), function (control) {

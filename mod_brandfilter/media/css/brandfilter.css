@@ -26,16 +26,6 @@
     border-bottom: 1px solid rgba(0, 0, 0, 0.08);
 }
 
-.bf--nowrap .bf-brands {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-
-.bf--nowrap .bf-brands::-webkit-scrollbar {
-    display: none;
-}
-
 .bf-brand {
     appearance: none;
     flex: none;
@@ -116,18 +106,78 @@
     display: none !important;
 }
 
-/* The Grid's menu set to "Don't wrap into multiple lines": scroll sideways instead of cutting off. */
+/*
+ * "Μία γραμμή με κύλιση": the brands and the Grid's menu stay in one line on
+ * every screen, and scroll sideways. The edges fade where buttons are hidden.
+ */
+.bf--nowrap .bf-brands,
 .bf-nav-scroll {
-    overflow-x: auto;
-    scrollbar-width: none;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    overscroll-behavior-x: contain;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
 }
 
-.bf-nav-scroll::-webkit-scrollbar {
-    display: none;
-}
-
+.bf--nowrap .bf-brands > *,
 .bf-nav-scroll > * {
-    flex: none;
+    flex: none !important;
+}
+
+.bf-nav-scroll > * > a {
+    white-space: nowrap;
+}
+
+.bf-more-right {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+}
+
+.bf-more-left {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent);
+}
+
+.bf-more-left.bf-more-right {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+}
+
+/* Touch screens scroll with a finger: no scrollbar. */
+@media (hover: none) {
+    .bf--nowrap .bf-brands,
+    .bf-nav-scroll {
+        scrollbar-width: none;
+    }
+
+    .bf--nowrap .bf-brands::-webkit-scrollbar,
+    .bf-nav-scroll::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+/* "Πολλές γραμμές" */
+.bf--wrap .bf-brands,
+.bf-nav-wrap {
+    flex-wrap: wrap !important;
+}
+
+/* Phones: smaller logos. */
+@media (max-width: 639px) {
+    .bf-brands {
+        gap: 0 28px;
+    }
+
+    .bf-brand {
+        min-height: 60px;
+    }
+
+    .bf-brand-logo {
+        max-width: 120px;
+        max-height: 36px;
+    }
 }
 
 /* The Grid's menu, when it opens with a brand's subcategories. */
@@ -142,34 +192,15 @@
     }
 }
 
-/* Phones: the brands scroll sideways in one row. */
-@media (max-width: 639px) {
-    .bf-brands {
-        flex-wrap: nowrap;
-        justify-content: flex-start;
-        overflow-x: auto;
-        gap: 0 28px;
-        scrollbar-width: none;
-    }
-
-    .bf-brands::-webkit-scrollbar {
-        display: none;
-    }
-
-    .bf-brand {
-        min-height: 60px;
-    }
-
-    .bf-brand-logo {
-        max-width: 120px;
-        max-height: 36px;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .bf-brand,
     .bf-brand-logo {
         transition: none;
+    }
+
+    .bf--nowrap .bf-brands,
+    .bf-nav-scroll {
+        scroll-behavior: auto;
     }
 
     .bf-subs--in {

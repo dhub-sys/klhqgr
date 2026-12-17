@@ -30,6 +30,7 @@ if ($suffix = trim((string) $params->get('moduleclass_sfx', ''))) {
 	data-bf
 	data-bf-target="<?= $e($params->get('target', '.js-brand-grid')) ?>"
 	data-bf-mode="<?= $e($params->get('tag_value', 'auto')) ?>"
+	data-bf-wrap="<?= $e($params->get('wrap', 'scroll')) ?>"
 	data-bf-hash="<?= $params->get('use_hash', 1) ? '1' : '0' ?>"
 	data-bf-hide-empty="<?= $params->get('hide_empty', 1) ? '1' : '0' ?>"
 	<?php if ($accent !== '') : ?>style="--bf-accent: <?= $e($accent) ?>"<?php endif; ?>>
