@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="module" client="site" method="upgrade">
+	<name>Brand Filter (YOOtheme Grid)</name>
+	<author>dhub-sys</author>
+	<creationDate>2026-12</creationDate>
+	<version>1.0.0</version>
+	<description>Φίλτρο δύο επιπέδων (μάρκα → υποκατηγορία) με logo, για Grid element του YOOtheme Pro με άρθρα Joomla.</description>
+
+	<files>
+		<filename module="mod_brandfilter">mod_brandfilter.php</filename>
+		<folder>tmpl</folder>
+	</files>
+
+	<media destination="mod_brandfilter" folder="media">
+		<folder>js</folder>
+		<folder>css</folder>
+	</media>
+
+	<config>
+		<fields name="params">
+			<fieldset name="basic">
+				<field
+					name="root_category"
+					type="category"
+					extension="com_content"
+					label="Γονική κατηγορία προϊόντων"
+					description="Η κατηγορία που περιέχει τις μάρκες (π.χ. «Προϊόντα»). Οι άμεσες υποκατηγορίες της γίνονται μάρκες, και οι υποκατηγορίες κάθε μάρκας γίνονται τα φίλτρα του δεύτερου επιπέδου."
+					required="true"
+				/>
+				<field
+					name="target"
+					type="text"
+					default=".js-brand-grid"
+					label="Grid (CSS selector)"
+					description="Το CSS class που δώσατε στο Grid element (Advanced → Class), με τελεία μπροστά. Αν μείνει κενό, χρησιμοποιείται το πρώτο grid της σελίδας που έχει ενεργό φίλτρο."
+				/>
+				<field
+					name="tag_value"
+					type="list"
+					default="id"
+					label="Τι έχει αντιστοιχιστεί στα Tags του Grid"
+					description="Το πεδίο της κατηγορίας του άρθρου που έχει αντιστοιχιστεί στο πεδίο Tags των items του Grid. Το ID είναι το ασφαλέστερο, γιατί είναι μοναδικό ακόμη κι αν δύο μάρκες έχουν υποκατηγορία με το ίδιο όνομα."
+				>
+					<option value="id">Category › ID (προτείνεται)</option>
+					<option value="alias">Category › Alias</option>
+					<option value="title">Category › Title</option>
+				</field>
+			</fieldset>
+
+			<fieldset name="display" label="Εμφάνιση">
+				<field
+					name="show_all"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					default="1"
+					label="Κουμπί «Όλα» στις μάρκες"
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field
+					name="all_label"
+					type="text"
+					default="Όλα τα προϊόντα"
+					label="Κείμενο κουμπιού «Όλα» (μάρκες)"
+					showon="show_all:1"
+				/>
+				<field
+					name="sub_all_label"
+					type="text"
+					default="Όλα"
+					label="Κείμενο κουμπιού «Όλα» (υποκατηγορίες)"
+				/>
+				<field
+					name="show_titles"
+					type="list"
+					default="nologo"
+					label="Τίτλος μάρκας"
+				>
+					<option value="nologo">Μόνο αν δεν υπάρχει logo</option>
+					<option value="always">Πάντα, κάτω από το logo</option>
+				</field>
+				<field
+					name="muted_logos"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					default="1"
+					label="Ασπρόμαυρα logo μέχρι να επιλεγούν"
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field
+					name="hide_empty"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					default="1"
+					label="Απόκρυψη φίλτρων χωρίς προϊόντα"
+					description="Κρύβει μάρκες ή υποκατηγορίες που δεν έχουν κανένα προϊόν στο grid."
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field
+					name="use_hash"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					default="1"
+					label="Επιλογή στο URL (#nicochem/sapounia)"
+					description="Γράφει την επιλογή στο URL, ώστε να μπορεί να σταλεί link σε φιλτραρισμένη λίστα."
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field
+					name="accent"
+					type="color"
+					default=""
+					label="Χρώμα επιλογής"
+					description="Αν μείνει κενό, χρησιμοποιείται το χρώμα του theme."
+				/>
+			</fieldset>
+
+			<fieldset name="advanced">
+				<field name="moduleclass_sfx" type="textarea" rows="1" label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL" />
+			</fieldset>
+		</fields>
+	</config>
+</extension>

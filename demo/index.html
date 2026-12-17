@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Brand Filter: demo</title>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3/dist/css/uikit.min.css">
+	<link rel="stylesheet" href="../mod_brandfilter/media/css/brandfilter.css">
+	<script src="https://cdn.jsdelivr.net/npm/uikit@3/dist/js/uikit.min.js"></script>
+	<script src="../mod_brandfilter/media/js/brandfilter.js" defer></script>
+</head>
+<body>
+<div class="uk-section">
+	<div class="uk-container">
+		<h1>Προϊόντα</h1>
+
+		<!-- Where the module sits (Builder "Module" element or a module position) -->
+		<div id="bf-101"
+	class="bf bf--muted"
+	data-bf
+	data-bf-target=".js-brand-grid"
+	data-bf-hash="1"
+	data-bf-hide-empty="1"
+	>
+
+	<div class="bf-brands" role="group" aria-label="Μάρκες">
+					<button type="button" class="bf-brand bf-brand--all bf-current" data-bf-brand="" data-bf-filter="" uk-filter-control="" aria-pressed="true">
+				<span class="bf-brand-title">Όλα τα προϊόντα</span>
+			</button>
+		
+					<button type="button" class="bf-brand" data-bf-brand="nicochem" data-bf-filter="[data-tag~=&#039;10&#039;], [data-tag~=&#039;11&#039;], [data-tag~=&#039;12&#039;], [data-tag~=&#039;13&#039;], [data-tag~=&#039;14&#039;]" uk-filter-control="filter: [data-tag~=&#039;10&#039;], [data-tag~=&#039;11&#039;], [data-tag~=&#039;12&#039;], [data-tag~=&#039;13&#039;], [data-tag~=&#039;14&#039;]" aria-pressed="false">
+									<img class="bf-brand-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%2260%22%3E%3Crect%20width%3D%22200%22%20height%3D%2260%22%20rx%3D%228%22%20fill%3D%22%230b6e4f%22%2F%3E%3Ctext%20x%3D%22100%22%20y%3D%2238%22%20font-family%3D%22Arial%22%20font-size%3D%2222%22%20font-weight%3D%22bold%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3ENICOCHEM%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Nicochem" loading="lazy">
+											</button>
+					<button type="button" class="bf-brand" data-bf-brand="powerchem" data-bf-filter="[data-tag~=&#039;20&#039;], [data-tag~=&#039;21&#039;], [data-tag~=&#039;22&#039;]" uk-filter-control="filter: [data-tag~=&#039;20&#039;], [data-tag~=&#039;21&#039;], [data-tag~=&#039;22&#039;]" aria-pressed="false">
+									<img class="bf-brand-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%2260%22%3E%3Crect%20width%3D%22200%22%20height%3D%2260%22%20rx%3D%228%22%20fill%3D%22%23c0392b%22%2F%3E%3Ctext%20x%3D%22100%22%20y%3D%2238%22%20font-family%3D%22Arial%22%20font-size%3D%2222%22%20font-weight%3D%22bold%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3EPOWERCHEM%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Powerchem" loading="lazy">
+											</button>
+					<button type="button" class="bf-brand" data-bf-brand="delta-cleaning" data-bf-filter="[data-tag~=&#039;30&#039;]" uk-filter-control="filter: [data-tag~=&#039;30&#039;]" aria-pressed="false">
+													<span class="bf-brand-title">Delta Cleaning</span>
+							</button>
+			</div>
+
+						<div class="bf-subs" data-bf-subs="nicochem" role="group" aria-label="Nicochem" hidden>
+				<button type="button" class="bf-sub bf-current" data-bf-sub="" data-bf-filter="[data-tag~=&#039;10&#039;], [data-tag~=&#039;11&#039;], [data-tag~=&#039;12&#039;], [data-tag~=&#039;13&#039;], [data-tag~=&#039;14&#039;]" uk-filter-control="filter: [data-tag~=&#039;10&#039;], [data-tag~=&#039;11&#039;], [data-tag~=&#039;12&#039;], [data-tag~=&#039;13&#039;], [data-tag~=&#039;14&#039;]" aria-pressed="true">
+					Όλα				</button>
+									<button type="button" class="bf-sub" data-bf-sub="aporrypantika-piaton" data-bf-filter="[data-tag~=&#039;11&#039;]" uk-filter-control="filter: [data-tag~=&#039;11&#039;]" aria-pressed="false">
+						Απορρυπαντικά πιάτων					</button>
+									<button type="button" class="bf-sub" data-bf-sub="sapounia" data-bf-filter="[data-tag~=&#039;12&#039;]" uk-filter-control="filter: [data-tag~=&#039;12&#039;]" aria-pressed="false">
+						Σαπούνια					</button>
+									<button type="button" class="bf-sub" data-bf-sub="katharistiko-wc" data-bf-filter="[data-tag~=&#039;13&#039;]" uk-filter-control="filter: [data-tag~=&#039;13&#039;]" aria-pressed="false">
+						Καθαριστικό WC					</button>
+									<button type="button" class="bf-sub" data-bf-sub="adeia" data-bf-filter="[data-tag~=&#039;14&#039;]" uk-filter-control="filter: [data-tag~=&#039;14&#039;]" aria-pressed="false">
+						Χωρίς προϊόντα					</button>
+							</div>
+								<div class="bf-subs" data-bf-subs="powerchem" role="group" aria-label="Powerchem" hidden>
+				<button type="button" class="bf-sub bf-current" data-bf-sub="" data-bf-filter="[data-tag~=&#039;20&#039;], [data-tag~=&#039;21&#039;], [data-tag~=&#039;22&#039;]" uk-filter-control="filter: [data-tag~=&#039;20&#039;], [data-tag~=&#039;21&#039;], [data-tag~=&#039;22&#039;]" aria-pressed="true">
+					Όλα				</button>
+									<button type="button" class="bf-sub" data-bf-sub="aporrypantika-piaton" data-bf-filter="[data-tag~=&#039;21&#039;]" uk-filter-control="filter: [data-tag~=&#039;21&#039;]" aria-pressed="false">
+						Απορρυπαντικά πιάτων					</button>
+									<button type="button" class="bf-sub" data-bf-sub="sapounia" data-bf-filter="[data-tag~=&#039;22&#039;]" uk-filter-control="filter: [data-tag~=&#039;22&#039;]" aria-pressed="false">
+						Σαπούνια					</button>
+							</div>
+						</div>
+
+		<!-- A YOOtheme Grid element with Filter enabled and class js-brand-grid -->
+		<div class="uk-margin js-brand-grid" uk-filter="target: .js-filter; animation: fade">
+			<ul class="el-nav uk-margin uk-subnav uk-subnav-pill" uk-margin><li class="uk-active" uk-filter-control><a href>All</a></li><li uk-filter-control="[data-tag~='11']"><a href>11</a></li><li uk-filter-control="[data-tag~='12']"><a href>12</a></li><li uk-filter-control="[data-tag~='13']"><a href>13</a></li><li uk-filter-control="[data-tag~='10']"><a href>10</a></li><li uk-filter-control="[data-tag~='21']"><a href>21</a></li><li uk-filter-control="[data-tag~='22']"><a href>22</a></li><li uk-filter-control="[data-tag~='30']"><a href>30</a></li></ul>
+			<div class="js-filter uk-child-width-1-2@s uk-child-width-1-3@m uk-grid-match" uk-grid>
+			<div data-tag="11"><div class="el-item uk-card uk-card-default uk-card-body"><h3 class="el-title uk-card-title">Nicochem Υγρό πιάτων λεμόνι 4L</h3></div></div>
+			<div data-tag="11"><div class="el-item uk-card uk-card-default uk-card-body"><h3 class="el-title uk-card-title">Nicochem Υγρό πιάτων 1L</h3></div></div>
+			<div data-tag="12"><div class="el-item uk-card uk-card-default uk-card-body"><h3 class="el-title uk-card-title">Nicochem Κρεμοσάπουνο 5L</h3></div></div>
+			<div data-tag="13"><div class="el-item uk-card uk-card-default uk-card-body"><h3 class="el-title uk-card-title">Nicochem WC gel 750ml</h3></div></div>
+			<div data-tag="10"><div class="el-item uk-card uk-card-default uk-card-body"><h3 class="el-title uk-card-title">Nicochem Γενικό καθαριστικό (χωρίς υποκατηγορία)</h3></div></div>
+			<div data-tag="21"><div class="el-item uk-card uk-card-default uk-card-body"><h3 class="el-title uk-card-title">Powerchem Υγρό πιάτων 4L</h3></div></div>
+			<div data-tag="22"><div class="el-item uk-card uk-card-default uk-card-body"><h3 class="el-title uk-card-title">Powerchem Σαπούνι χεριών 500ml</h3></div></div>
+			<div data-tag="30"><div class="el-item uk-card uk-card-default uk-card-body"><h3 class="el-title uk-card-title">Delta Cleaning Χλώριο 4L</h3></div></div>
+			<div data-tag="30"><div class="el-item uk-card uk-card-default uk-card-body"><h3 class="el-title uk-card-title">Delta Cleaning Τζάμια 750ml</h3></div></div>			</div>
+		</div>
+	</div>
+</div>
+</body>
+</html>
