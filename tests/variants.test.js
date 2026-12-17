@@ -93,6 +93,26 @@ const visible = (page) =>
     await page.waitForTimeout(300);
     nav = await row('.el-nav');
     assert.ok(nav.left > 0, 'the mouse wheel scrolls the menu sideways');
+    // Arrows instead of a scrollbar: "next" where buttons are hidden, "prev" once scrolled.
+    const arrows = () =>
+        page.$eval('.el-nav', (nav) => {
+            const shown = (b) => getComputedStyle(b).visibility === 'visible';
+            const wrap = nav.parentNode;
+            return {
+                prev: shown(wrap.querySelector('.bf-arrow--prev')),
+                next: shown(wrap.querySelector('.bf-arrow--next')),
+                scrollbar: nav.offsetHeight - nav.clientHeight,
+            };
+        });
+    await page.$eval('.el-nav', (el) => el.scrollTo({ left: 0, behavior: 'instant' }));
+    await page.waitForTimeout(300);
+    assert.deepEqual(await arrows(), { prev: false, next: true, scrollbar: 0 });
+    await page.click('.el-nav + .bf-arrow--prev ~ .bf-arrow--next, .bf-scroll:has(.el-nav) .bf-arrow--next');
+    await page.waitForFunction(() => document.querySelector('.el-nav').scrollLeft > 0, null, { timeout: 3000 });
+    await page.waitForTimeout(600);
+    assert.deepEqual(await arrows(), { prev: true, next: false, scrollbar: 0 });
+    if (process.env.SHOTS_DIR) await page.screenshot({ path: path.join(process.env.SHOTS_DIR, '7-arrows.png') });
+
     // The chosen subcategory is brought into view.
     await page.$eval('.el-nav', (el) => el.scrollTo({ left: 0, behavior: 'instant' }));
     await page.$eval('.el-nav [data-bf-sub="katharistiko-wc"] a', (a) => a.click());

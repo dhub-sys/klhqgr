@@ -26,7 +26,7 @@ const state = (page) =>
         return {
             brand: [...document.querySelectorAll('.bf-brand.bf-current')].map((b) => b.dataset.bfBrand),
             open: document.querySelector('[data-bf]').dataset.bfOpen,
-            navShown: !!nav && !nav.hidden,
+            navShown: !!nav && nav.getClientRects().length > 0,
             navSubs: nav ? [...nav.querySelectorAll('[data-bf-sub]')].map((s) => s.dataset.bfSub) : [],
             sub: [...document.querySelectorAll('.el-nav .bf-current[data-bf-sub]')].map((s) => s.dataset.bfSub),
             hash: location.hash,
@@ -54,7 +54,13 @@ const settle = (page) => page.waitForTimeout(500);
 
     // The brand row sits in the uk-filter container, above YOOtheme's menu, which has lost its tag buttons.
     assert.ok(await page.$eval('[data-bf]', (el) => !!el.closest('[uk-filter]')), 'filter moved into uk-filter');
-    assert.ok(await page.$eval('[data-bf]', (el) => el.nextElementSibling.classList.contains('el-nav')), 'brands above the menu');
+    assert.ok(
+        await page.$eval('[data-bf]', (el) => {
+            const next = el.nextElementSibling;
+            return next.classList.contains('el-nav') || !!next.querySelector(':scope > .el-nav');
+        }),
+        'brands above the menu'
+    );
     assert.equal(await page.$$eval('.el-nav [uk-filter-control]:not([data-bf-sub])', (n) => n.length), 0, 'tag buttons gone');
     assert.equal((await visible(page)).length, 9, 'all products at start');
     let s = await state(page);

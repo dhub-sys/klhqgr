@@ -228,17 +228,44 @@
         (control.querySelector('a,button') || control).setAttribute('aria-pressed', on ? 'true' : 'false');
     }
 
-    // A row in one line that scrolls sideways: the mouse wheel scrolls it too, and its
-    // edges fade where more buttons are hidden.
+    var CHEVRON = '<svg viewBox="0 0 20 20" aria-hidden="true"><polyline points="7 4 13 10 7 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    // A row in one line that scrolls sideways. Arrows at its ends scroll it, as do the
+    // mouse wheel and a finger, and the ends fade where more buttons are hidden.
+    // The row goes into a wrapper that holds the arrows; returns the scroller.
     function makeScroller(el) {
         if (el.bfScroller) {
             return el.bfScroller;
         }
 
+        var wrap = document.createElement('div');
+        wrap.className = 'bf-scroll';
+        el.parentNode.insertBefore(wrap, el);
+        wrap.appendChild(el);
+
+        [['prev', 'Προηγούμενα', -1], ['next', 'Επόμενα', 1]].forEach(function (arrow) {
+            var button = document.createElement('button');
+
+            button.type = 'button';
+            button.className = 'bf-arrow bf-arrow--' + arrow[0];
+            button.setAttribute('aria-label', arrow[1]);
+            button.tabIndex = -1;
+            button.innerHTML = CHEVRON;
+            button.addEventListener('click', function () {
+                el.scrollBy({ left: arrow[2] * Math.max(120, el.clientWidth * 0.7), behavior: 'smooth' });
+            });
+            wrap.appendChild(button);
+        });
+
         function edges() {
             var max = el.scrollWidth - el.clientWidth;
-            el.classList.toggle('bf-more-left', el.scrollLeft > 1);
-            el.classList.toggle('bf-more-right', max - el.scrollLeft > 1);
+            var left = el.scrollLeft > 1;
+            var right = max - el.scrollLeft > 1;
+
+            el.classList.toggle('bf-more-left', left);
+            el.classList.toggle('bf-more-right', right);
+            wrap.classList.toggle('bf-can-left', left);
+            wrap.classList.toggle('bf-can-right', right);
         }
 
         el.addEventListener('scroll', edges, { passive: true });
@@ -258,6 +285,7 @@
         }, { passive: false });
 
         el.bfScroller = {
+            wrap: wrap,
             edges: edges,
             // Bring a button fully into view.
             reveal: function (child) {
@@ -468,6 +496,11 @@
             mounted.nav.classList.toggle('bf-nav-scroll', oneLine);
             mounted.nav.classList.toggle('bf-nav-wrap', wrap === 'wrap');
             state.scrollers = oneLine ? [makeScroller(root.querySelector('.bf-brands')), makeScroller(mounted.nav)] : [];
+
+            // The menu now sits in the arrows' wrapper: hide that, not the bare menu.
+            if (oneLine && state.branch === mounted.nav) {
+                state.branch = state.scrollers[1].wrap;
+            }
 
             // Hide buttons with no products, unless nothing matches at all (then the setup is wrong, not the data).
             forEach(root.querySelectorAll('[data-bf-filter]'), function (control) {
