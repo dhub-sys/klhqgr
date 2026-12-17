@@ -123,7 +123,7 @@ namespace {
 		// Chosen out of order: the filter follows the Category Manager.
 		'brand_categories' => ['30', '10', '20'],
 		'target'        => '.js-brand-grid',
-		'tag_value'     => 'auto',
+		'tag_value'     => $argv[2] ?? 'auto',
 		'show_all'      => 1,
 		'use_hash'      => 1,
 		'hide_empty'    => 1,

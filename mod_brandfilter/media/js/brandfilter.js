@@ -145,23 +145,30 @@
         });
     }
 
+    // How many of the categories' keys in this mode appear among the grid's tags.
+    function scoreMode(root, tags, mode) {
+        var seen = {};
+        var score = 0;
+
+        forEach(root.querySelectorAll('[data-bf-keys]'), function (control) {
+            (JSON.parse(control.getAttribute('data-bf-keys'))[mode] || []).forEach(function (key) {
+                if (!seen[key] && tags[key]) {
+                    seen[key] = true;
+                    score++;
+                }
+            });
+        });
+
+        return score;
+    }
+
     // The mode whose keys match the most tags on the grid; null if none matches.
     function detectMode(root, tags) {
         var best = null;
         var bestScore = 0;
 
         ['id', 'alias', 'title'].forEach(function (mode) {
-            var seen = {};
-            var score = 0;
-
-            forEach(root.querySelectorAll('[data-bf-keys]'), function (control) {
-                (JSON.parse(control.getAttribute('data-bf-keys'))[mode] || []).forEach(function (key) {
-                    if (!seen[key] && tags[key]) {
-                        seen[key] = true;
-                        score++;
-                    }
-                });
-            });
+            var score = scoreMode(root, tags, mode);
 
             if (score > bestScore) {
                 best = mode;
@@ -185,15 +192,21 @@
         var menu = readYooMenu(root, filterRoot);
         var attr = menu.attr || 'data-tag';
         var tags = readItemTags(items, attr);
-        var mode = root.getAttribute('data-bf-mode') || 'auto';
-        var matched = true;
+        var wanted = root.getAttribute('data-bf-mode') || 'auto';
+        var detected = detectMode(root, tags);
+        var matched = !!detected;
+        var mode = wanted;
 
-        if (mode === 'auto') {
-            mode = detectMode(root, tags);
-            matched = !!mode;
-            mode = mode || 'id';
-        } else {
-            matched = !!detectMode(root, tags);
+        // The setting is followed only if it matches the grid; otherwise use what does.
+        if (wanted === 'auto' || !scoreMode(root, tags, wanted)) {
+            if (wanted !== 'auto' && detected) {
+                console.warn(
+                    '[Brand Filter] The module is set to Category › ' + wanted + ', but the grid\'s tags are Category › ' +
+                        detected + ' values. Using ' + detected + '. Set "Τι έχει αντιστοιχιστεί στα Tags" to Αυτόματα.'
+                );
+            }
+
+            mode = detected || (wanted === 'auto' ? 'id' : wanted);
         }
 
         useMode(root, attr, mode);

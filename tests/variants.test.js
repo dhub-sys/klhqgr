@@ -12,9 +12,9 @@ const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
 const uikit = process.env.UIKIT_DIR;
 
-async function open(browser, variant) {
-    const file = path.join(root, 'demo', `_${variant}.html`);
-    fs.writeFileSync(file, execFileSync('php', [path.join(__dirname, 'render.php'), variant]));
+async function open(browser, variant, setting = 'auto') {
+    const file = path.join(root, 'demo', `_${variant}_${setting}.html`);
+    fs.writeFileSync(file, execFileSync('php', [path.join(__dirname, 'render.php'), variant, setting]));
 
     const page = await browser.newPage();
     page.warnings = [];
@@ -51,6 +51,16 @@ const visible = (page) =>
     await page.click('[data-bf-subs="nicochem"] [data-bf-sub="katharistiko-wc"]');
     await page.waitForTimeout(500);
     assert.deepEqual(await visible(page), ['Nicochem WC gel 750ml']);
+    await page.close();
+
+    // The module set to Title while the grid's tags are IDs: the IDs are used, the brands stay.
+    page = await open(browser, 'id', 'title');
+    assert.equal(await page.$$eval('[data-bf-brand]', (b) => b.filter((x) => !x.hidden).length), 4, 'brands visible');
+    assert.equal(page.warnings.length, 1);
+    assert.match(page.warnings[0], /Using id/);
+    await page.click('[data-bf-brand="powerchem"]');
+    await page.waitForTimeout(500);
+    assert.deepEqual(await visible(page), ['Powerchem Υγρό πιάτων 4L', 'Powerchem Σαπούνι χεριών 500ml']);
     await page.close();
 
     // Tags not mapped: the brands stay visible and the console says why nothing filters.
