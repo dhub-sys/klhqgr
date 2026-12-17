@@ -3,7 +3,7 @@
 	<name>Brand Filter (YOOtheme Grid)</name>
 	<author>dhub-sys</author>
 	<creationDate>2026-12</creationDate>
-	<version>1.0.0</version>
+	<version>1.1.0</version>
 	<description>Φίλτρο δύο επιπέδων (μάρκα → υποκατηγορία) με logo, για Grid element του YOOtheme Pro με άρθρα Joomla.</description>
 
 	<files>
@@ -20,11 +20,13 @@
 		<fields name="params">
 			<fieldset name="basic">
 				<field
-					name="root_category"
+					name="brand_categories"
 					type="category"
 					extension="com_content"
-					label="Γονική κατηγορία προϊόντων"
-					description="Η κατηγορία που περιέχει τις μάρκες (π.χ. «Προϊόντα»). Οι άμεσες υποκατηγορίες της γίνονται μάρκες, και οι υποκατηγορίες κάθε μάρκας γίνονται τα φίλτρα του δεύτερου επιπέδου."
+					multiple="true"
+					layout="joomla.form.field.list-fancy-select"
+					label="Κατηγορίες μαρκών"
+					description="Επιλέξτε τις κατηγορίες των μαρκών (π.χ. Nicochem, Powerchem, Delta Cleaning). Κάθε κατηγορία γίνεται ένα κουμπί μάρκας, και οι υποκατηγορίες της γίνονται τα φίλτρα του δεύτερου επιπέδου. Οι μάρκες εμφανίζονται με τη σειρά του Category Manager."
 					required="true"
 				/>
 				<field

@@ -2,8 +2,7 @@
 /**
  * Brand Filter for a YOOtheme Pro Grid element (Joomla articles).
  *
- * Reads the brand categories (children of the chosen root category) and their
- * subcategories, and renders the two-level filter. The script in
+ * Reads the chosen brand categories and their subcategories, and renders the two-level filter. The script in
  * media/mod_brandfilter/js moves it into the Grid's own uk-filter container,
  * replacing YOOtheme's plain tag menu.
  */
@@ -19,18 +18,25 @@ use Joomla\CMS\Uri\Uri;
 /** @var \Joomla\Registry\Registry $params */
 /** @var \stdClass $module */
 
-$rootId  = (int) $params->get('root_category', 0);
-$tagMode = (string) $params->get('tag_value', 'id');
+$brandIds = array_filter(array_map('intval', (array) $params->get('brand_categories', [])));
+$tagMode  = (string) $params->get('tag_value', 'id');
 
-if (!$rootId) {
+if (!$brandIds) {
 	return;
 }
 
-$root = Categories::getInstance('Content')->get($rootId);
+$categories = Categories::getInstance('Content');
+$brandNodes = [];
 
-if (!$root) {
-	return;
+foreach ($brandIds as $brandId) {
+	// Unpublished or not accessible categories come back empty.
+	if ($node = $categories->get($brandId)) {
+		$brandNodes[] = $node;
+	}
 }
+
+// Same order as the Category Manager.
+usort($brandNodes, static fn ($a, $b) => (int) $a->lft <=> (int) $b->lft);
 
 // The key YOOtheme writes into each item's data-tag for this category.
 // YOOtheme trims a tag and turns its spaces into dashes.
@@ -85,7 +91,7 @@ $imageUrl = static function (string $image): string {
 
 $brands = [];
 
-foreach ($root->getChildren() as $brandNode) {
+foreach ($brandNodes as $brandNode) {
 	$brandParams = $brandNode->getParams();
 	$brand       = (object) [
 		'alias'  => $brandNode->alias,

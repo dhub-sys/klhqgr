@@ -50,6 +50,11 @@ const settle = (page) => page.waitForTimeout(500);
     assert.ok(await page.$eval('[data-bf]', (el) => !!el.closest('[uk-filter]')), 'filter moved into uk-filter');
     assert.equal((await visible(page)).length, 9, 'all products at start');
     assert.deepEqual((await state(page)).openSubs, [], 'no subcategories at start');
+    assert.deepEqual(
+        await page.$$eval('[data-bf-brand]', (b) => b.map((x) => x.dataset.bfBrand)),
+        ['', 'nicochem', 'powerchem', 'delta-cleaning'],
+        'brands in Category Manager order'
+    );
 
     // A subcategory with no products is hidden.
     assert.ok(await page.$eval('[data-bf-sub="adeia"]', (b) => b.hidden), 'empty subcategory hidden');

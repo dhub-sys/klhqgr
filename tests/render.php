@@ -20,7 +20,8 @@ namespace Joomla\CMS\Categories {
 	class Node
 	{
 		public array $children = [];
-		public function __construct(public int $id, public string $title, public string $alias, private array $params = []) {}
+		public int $lft;
+		public function __construct(public int $id, public string $title, public string $alias, private array $params = []) { $this->lft = $id; }
 		public function getChildren() { return $this->children; }
 		public function getParams() { return new Registry($this->params); }
 		public function add(Node ...$nodes) { array_push($this->children, ...$nodes); return $this; }
@@ -89,9 +90,8 @@ namespace {
 		. '<text x="100" y="38" font-family="Arial" font-size="22" font-weight="bold" fill="#fff" text-anchor="middle">' . $name . '</text></svg>'
 	);
 
-	// Products → brands → product types, as on the site.
-	$root = new Node(8, 'Προϊόντα', 'proionta');
-	$root->add(
+	// Brands at the top level, each with its product types, as on the site.
+	$brands = [
 		(new Node(10, 'Nicochem', 'nicochem', ['image' => $logo('NICOCHEM', '#0b6e4f') . '#joomlaImage://local-images/nicochem.svg']))->add(
 			new Node(11, 'Απορρυπαντικά πιάτων', 'aporrypantika-piaton'),
 			new Node(12, 'Σαπούνια', 'sapounia'),
@@ -103,11 +103,15 @@ namespace {
 			new Node(22, 'Σαπούνια', 'sapounia'),
 		),
 		new Node(30, 'Delta Cleaning', 'delta-cleaning'),
-	);
-	Categories::$tree[8] = $root;
+	];
+	foreach ($brands as $brand) {
+		Categories::$tree[$brand->id] = $brand;
+	}
+	unset($brands);
 
 	$params = new Registry([
-		'root_category' => 8,
+		// Chosen out of order: the filter follows the Category Manager.
+		'brand_categories' => ['30', '10', '20'],
 		'target'        => '.js-brand-grid',
 		'tag_value'     => 'id',
 		'show_all'      => 1,
